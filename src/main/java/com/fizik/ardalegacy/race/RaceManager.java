@@ -1,6 +1,7 @@
 package com.fizik.ardalegacy.race;
 
 import com.fizik.ardalegacy.config.ArdaConfig;
+import com.fizik.ardalegacy.dominion.DominionManager;
 import com.fizik.ardalegacy.network.ArdaNetwork;
 import com.fizik.ardalegacy.network.S2COpenRaceScreen;
 import com.fizik.ardalegacy.network.S2CPlayerRaceSync;
@@ -90,6 +91,7 @@ public final class RaceManager {
         data.setBearFormUntil(0);
         data.setLifestealUntil(0);
         data.setFallImmuneUntil(0);
+        DominionManager.releaseAll(player);
         sync(player);
         broadcastRace(player);
     }

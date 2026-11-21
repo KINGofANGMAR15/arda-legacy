@@ -1,6 +1,7 @@
 package com.fizik.ardalegacy.race;
 
 import com.fizik.ardalegacy.config.ArdaConfig;
+import com.fizik.ardalegacy.dominion.DominionManager;
 import com.fizik.ardalegacy.dominion.Targeting;
 import com.fizik.ardalegacy.item.ArdaItems;
 import net.minecraft.network.chat.Component;
@@ -77,6 +78,7 @@ public final class RingManager {
     public static void deactivate(ServerPlayer player) {
         removeEffects(player);
         removeAttackModifier(player);
+        DominionManager.releaseAll(player);
         RaceData data = RaceCapability.get(player);
         if (data != null) {
             data.setRingActive(false);

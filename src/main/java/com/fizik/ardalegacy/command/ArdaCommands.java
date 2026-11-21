@@ -1,6 +1,7 @@
 package com.fizik.ardalegacy.command;
 
 import com.fizik.ardalegacy.ArdaLegacy;
+import com.fizik.ardalegacy.dominion.DominionManager;
 import com.fizik.ardalegacy.race.Race;
 import com.fizik.ardalegacy.race.RaceCapability;
 import com.fizik.ardalegacy.race.RaceData;
@@ -62,7 +63,8 @@ public final class ArdaCommands {
                                         EntityArgument.getPlayer(context, "target"))))));
 
         dispatcher.register(Commands.literal("arda")
-                .then(Commands.literal("info").executes(ArdaCommands::ardaInfo)));
+                .then(Commands.literal("info").executes(ArdaCommands::ardaInfo))
+                .then(Commands.literal("release").executes(ArdaCommands::releaseServants)));
     }
 
     private static ServerPlayer self(CommandContext<CommandSourceStack> context) {
@@ -149,6 +151,18 @@ public final class ArdaCommands {
                 data.isChosen(),
                 data.isRingActive(),
                 String.valueOf(data.getRingMode())), false);
+        return 1;
+    }
+
+    private static int releaseServants(CommandContext<CommandSourceStack> context) {
+        ServerPlayer player = self(context);
+        if (player == null) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.player_only"));
+            return 0;
+        }
+        DominionManager.releaseAll(player);
+        context.getSource().sendSuccess(
+                () -> Component.translatable("command.ardalegacy.domination.released"), false);
         return 1;
     }
 

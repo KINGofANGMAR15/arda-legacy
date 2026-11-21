@@ -35,7 +35,7 @@ public final class Targeting {
         if (target instanceof TamableAnimal pet) {
             return pet.getOwner() == source;
         }
-        return false; // servants are added in Task 10
+        return DominionManager.isServantOf(target, source.getUUID());
     }
 
     public static boolean isEnemy(Player source, LivingEntity target) {
