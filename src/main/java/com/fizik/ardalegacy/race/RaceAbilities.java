@@ -39,7 +39,12 @@ public final class RaceAbilities {
             case STONEFORM -> stoneform(player);
             case SECOND_BREAKFAST -> secondBreakfast(player);
             case BLOODLUST -> bloodlust(player);
-            case BERSERK, CAVE_STALKER, SCUTTLE, BEAR_FORM, TWILIGHT_GRACE, STONEHIDE -> false; // Task 7B
+            case BERSERK -> berserk(player);
+            case CAVE_STALKER -> caveStalker(player);
+            case SCUTTLE -> scuttle(player);
+            case BEAR_FORM -> bearForm(player);
+            case TWILIGHT_GRACE -> twilightGrace(player);
+            case STONEHIDE -> stonehide(player);
         };
         if (!applied) {
             return false;
@@ -105,6 +110,61 @@ public final class RaceAbilities {
         if (data != null) {
             data.setLifestealUntil(player.serverLevel().getGameTime() + 160);
         }
+        return true;
+    }
+
+    private static boolean berserk(ServerPlayer player) {
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 200, 1, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 0, false, true));
+        TimedAttributes.apply(player, Attributes.KNOCKBACK_RESISTANCE, "berserk", 0.5,
+                AttributeModifier.Operation.ADDITION, 200);
+        return true;
+    }
+
+    private static boolean caveStalker(ServerPlayer player) {
+        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 200, 0, false, false));
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 1, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 200, 0, false, true));
+        return true;
+    }
+
+    private static boolean scuttle(ServerPlayer player) {
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 120, 2, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.JUMP, 120, 2, false, true));
+        RaceData data = RaceCapability.get(player);
+        if (data != null) {
+            data.setFallImmuneUntil(player.serverLevel().getGameTime() + 160);
+        }
+        return true;
+    }
+
+    private static boolean bearForm(ServerPlayer player) {
+        int duration = ArdaConfig.beorningBearFormSeconds() * 20;
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, duration, 1, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, duration, 1, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 0, false, true));
+        RaceData data = RaceCapability.get(player);
+        if (data != null) {
+            data.setBearFormUntil(player.serverLevel().getGameTime() + duration);
+        }
+        player.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE,
+                player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.8, 1.0, 0.8, 0.02);
+        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.POLAR_BEAR_WARNING, SoundSource.PLAYERS, 1.0f, 0.9f);
+        RaceManager.broadcastRace(player);
+        return true;
+    }
+
+    private static boolean twilightGrace(ServerPlayer player) {
+        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 0, false, true));
+        return true;
+    }
+
+    private static boolean stonehide(ServerPlayer player) {
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 160, 2, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 160, 0, false, true));
         return true;
     }
 }
