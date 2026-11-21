@@ -1,0 +1,110 @@
+package com.fizik.ardalegacy.race;
+
+import com.fizik.ardalegacy.config.ArdaConfig;
+import com.fizik.ardalegacy.dominion.Targeting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+
+public final class RaceAbilities {
+    private RaceAbilities() {
+    }
+
+    public static boolean canUse(RaceData data, long gameTime) {
+        return data.getRace() != null && gameTime >= data.getRaceAbilityReadyAt();
+    }
+
+    public static boolean use(ServerPlayer player) {
+        if (!ArdaConfig.enableRaces()) {
+            return false;
+        }
+        ServerLevel level = player.serverLevel();
+        long now = level.getGameTime();
+        RaceData data = RaceCapability.get(player);
+        if (data == null || !canUse(data, now)) {
+            return false;
+        }
+        RaceAbility ability = RaceDefinitions.get(data.getRace()).activeAbility();
+        boolean applied = switch (ability) {
+            case AINURS_PRESENCE -> ainursPresence(player);
+            case LAST_STAND -> lastStand(player);
+            case ELVEN_GRACE -> elvenGrace(player);
+            case STONEFORM -> stoneform(player);
+            case SECOND_BREAKFAST -> secondBreakfast(player);
+            case BLOODLUST -> bloodlust(player);
+            case BERSERK, CAVE_STALKER, SCUTTLE, BEAR_FORM, TWILIGHT_GRACE, STONEHIDE -> false; // Task 7B
+        };
+        if (!applied) {
+            return false;
+        }
+        data.setRaceAbilityReadyAt(now + ability.cooldownTicks());
+        player.displayClientMessage(Component.translatable(ability.translationKey()), true);
+        RaceManager.sync(player);
+        return true;
+    }
+
+    private static boolean ainursPresence(ServerPlayer player) {
+        for (LivingEntity ally : Targeting.nearbyAllies(player, 8)) {
+            ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0, false, true));
+            ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 200, 0, false, true));
+        }
+        for (LivingEntity enemy : Targeting.nearbyEnemies(player, 8)) {
+            enemy.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0, false, true));
+        }
+        player.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                player.getX(), player.getY() + 1.0, player.getZ(), 40, 2.0, 1.0, 2.0, 0.05);
+        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8f, 1.2f);
+        return true;
+    }
+
+    private static boolean lastStand(ServerPlayer player) {
+        boolean low = player.getHealth() < player.getMaxHealth() * 0.5f;
+        int amplifier = low ? 1 : 0;
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 200, amplifier, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, amplifier, false, true));
+        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.8f, 0.9f);
+        return true;
+    }
+
+    private static boolean elvenGrace(ServerPlayer player) {
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 1, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.JUMP, 200, 1, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, false, true));
+        return true;
+    }
+
+    private static boolean stoneform(ServerPlayer player) {
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 1, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 200, 1, false, true));
+        TimedAttributes.apply(player, Attributes.KNOCKBACK_RESISTANCE, "stoneform", 0.5,
+                AttributeModifier.Operation.ADDITION, 200);
+        return true;
+    }
+
+    private static boolean secondBreakfast(ServerPlayer player) {
+        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 1, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.SATURATION, 120, 0, false, true));
+        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.PLAYER_BURP, SoundSource.PLAYERS, 0.8f, 1.0f);
+        return true;
+    }
+
+    private static boolean bloodlust(ServerPlayer player) {
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 160, 0, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 160, 0, false, true));
+        RaceData data = RaceCapability.get(player);
+        if (data != null) {
+            data.setLifestealUntil(player.serverLevel().getGameTime() + 160);
+        }
+        return true;
+    }
+}

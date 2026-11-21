@@ -29,6 +29,8 @@ public final class ArdaNetwork {
                 S2CPlayerRaceSync::encode, S2CPlayerRaceSync::decode, S2CPlayerRaceSync::handle);
         CHANNEL.registerMessage(nextId++, C2SChooseRace.class,
                 C2SChooseRace::encode, C2SChooseRace::decode, C2SChooseRace::handle);
+        CHANNEL.registerMessage(nextId++, C2SUseRaceAbility.class,
+                C2SUseRaceAbility::encode, C2SUseRaceAbility::decode, C2SUseRaceAbility::handle);
     }
 
     public static <MSG> void sendToPlayer(ServerPlayer player, MSG message) {

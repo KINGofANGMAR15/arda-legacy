@@ -179,6 +179,7 @@ public final class RaceManager {
                         effect.effect(), 60, effect.amplifier(), effect.ambient(), effect.showParticles()));
             }
         }
+        TimedAttributes.tick(player);
     }
 
     public static void applyAttributes(ServerPlayer player) {
