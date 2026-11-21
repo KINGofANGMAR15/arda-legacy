@@ -9,6 +9,7 @@ import com.fizik.ardalegacy.network.S2CRaceSync;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -186,6 +187,11 @@ public final class RaceManager {
                 player.addEffect(new MobEffectInstance(
                         effect.effect(), 60, effect.amplifier(), effect.ambient(), effect.showParticles()));
             }
+        }
+        if (data.getRace() == Race.TROLL && ArdaConfig.trollSunlightWeakness()
+                && player.level().isDay() && player.level().canSeeSky(player.blockPosition())) {
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, true, false));
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
         }
         TimedAttributes.tick(player);
         if (data.isRingActive() && player.tickCount % 20 == 0) {
