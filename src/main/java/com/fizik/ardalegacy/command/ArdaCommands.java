@@ -2,10 +2,13 @@ package com.fizik.ardalegacy.command;
 
 import com.fizik.ardalegacy.ArdaLegacy;
 import com.fizik.ardalegacy.dominion.DominionManager;
+import com.fizik.ardalegacy.item.ArdaItems;
 import com.fizik.ardalegacy.race.Race;
+import com.fizik.ardalegacy.race.RaceAbilities;
 import com.fizik.ardalegacy.race.RaceCapability;
 import com.fizik.ardalegacy.race.RaceData;
 import com.fizik.ardalegacy.race.RaceManager;
+import com.fizik.ardalegacy.race.RingManager;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -14,7 +17,13 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -64,7 +73,11 @@ public final class ArdaCommands {
 
         dispatcher.register(Commands.literal("arda")
                 .then(Commands.literal("info").executes(ArdaCommands::ardaInfo))
-                .then(Commands.literal("release").executes(ArdaCommands::releaseServants)));
+                .then(Commands.literal("release").executes(ArdaCommands::releaseServants))
+                .then(Commands.literal("selftest")
+                        .requires(source -> source.hasPermission(2))
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .executes(ArdaCommands::selftest))));
     }
 
     private static ServerPlayer self(CommandContext<CommandSourceStack> context) {
@@ -164,6 +177,96 @@ public final class ArdaCommands {
         context.getSource().sendSuccess(
                 () -> Component.translatable("command.ardalegacy.domination.released"), false);
         return 1;
+    }
+
+    private static int selftest(CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = EntityArgument.getPlayer(context, "target");
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
+            context.getSource().sendFailure(Component.literal("Selftest target must be online"));
+            return 0;
+        }
+        StringBuilder report = new StringBuilder();
+        boolean ok = true;
+
+        RaceData data = RaceCapability.get(player);
+        if (data == null) {
+            report.append("no race capability; ");
+            ok = false;
+        } else {
+            long now = player.serverLevel().getGameTime();
+            for (Race race : Race.values()) {
+                RaceManager.setRace(player, race, true);
+                boolean used = RaceAbilities.use(player);
+                boolean onCooldown = data.getRaceAbilityReadyAt() > now;
+                ok &= used && onCooldown;
+                report.append(race.id()).append('=').append(used).append(' ');
+                data.setRaceAbilityReadyAt(0);
+                player.removeAllEffects();
+            }
+
+            RaceManager.setRace(player, Race.MAIA, true);
+            ok &= data.getRace() == Race.MAIA;
+            report.append("| maia; ");
+
+            player.getInventory().add(new ItemStack(ArdaItems.ONE_RING.get()));
+            player.getCooldowns().removeCooldown(ArdaItems.ONE_RING.get());
+            boolean toggled = RingManager.toggle(player);
+            ok &= toggled && data.isRingActive();
+            ok &= player.hasEffect(MobEffects.DAMAGE_BOOST);
+            report.append("ring=").append(data.isRingActive())
+                    .append(", strength=").append(player.hasEffect(MobEffects.DAMAGE_BOOST)).append("; ");
+
+            ServerLevel level = player.serverLevel();
+            Zombie zombie = EntityType.ZOMBIE.spawn(level,
+                    player.blockPosition().offset(1, 0, 0), MobSpawnType.COMMAND);
+            if (zombie == null) {
+                report.append("zombie spawn failed; ");
+                ok = false;
+            } else {
+                boolean dominated = DominionManager.dominate(player, zombie);
+                boolean servant = DominionManager.isServantOf(zombie, player.getUUID());
+                ok &= dominated && servant;
+                report.append("dominated=").append(dominated)
+                        .append(", servant=").append(servant).append("; ");
+
+                RingManager.deactivate(player);
+                boolean released = !DominionManager.isServantOf(zombie, player.getUUID());
+                ok &= released && !data.isRingActive();
+                report.append("released=").append(released)
+                        .append(", ringOff=").append(!data.isRingActive()).append("; ");
+                zombie.discard();
+            }
+
+            RaceManager.setRace(player, Race.HUMAN, true);
+            player.getCooldowns().removeCooldown(ArdaItems.ONE_RING.get());
+            boolean stealth = RingManager.toggle(player);
+            boolean invisible = player.hasEffect(MobEffects.INVISIBILITY);
+            boolean fast = player.hasEffect(MobEffects.MOVEMENT_SPEED);
+            Zombie listener = EntityType.ZOMBIE.spawn(level,
+                    player.blockPosition().offset(2, 0, 0), MobSpawnType.COMMAND);
+            RingManager.tick(player);
+            boolean hearing = listener != null && listener.hasEffect(MobEffects.GLOWING);
+            ok &= stealth && invisible && fast && hearing;
+            report.append("stealth=").append(stealth)
+                    .append(", invis=").append(invisible)
+                    .append(", speed=").append(fast)
+                    .append(", hearing=").append(hearing).append("; ");
+
+            RaceManager.setRace(player, Race.MAIA, true);
+            ok &= !data.isRingActive();
+            report.append("raceChangeRingOff=").append(!data.isRingActive()).append("; ");
+            if (listener != null) {
+                listener.discard();
+            }
+            RaceManager.resetRace(player);
+        }
+
+        boolean result = ok;
+        context.getSource().sendSuccess(
+                () -> Component.literal("Arda selftest: " + (result ? "PASS" : "FAIL") + " — " + report), false);
+        return result ? 1 : 0;
     }
 
     private static int ardaInfo(CommandContext<CommandSourceStack> context) {
