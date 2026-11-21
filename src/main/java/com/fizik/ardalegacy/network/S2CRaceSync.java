@@ -1,0 +1,48 @@
+package com.fizik.ardalegacy.network;
+
+import com.fizik.ardalegacy.client.ClientPacketHandlers;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
+
+public record S2CRaceSync(
+        String raceId,
+        boolean chosen,
+        boolean ringActive,
+        long readyAt,
+        long bearFormUntil,
+        long serverGameTime
+) {
+    public static void encode(S2CRaceSync message, FriendlyByteBuf buffer) {
+        buffer.writeBoolean(message.raceId() != null);
+        if (message.raceId() != null) {
+            buffer.writeUtf(message.raceId(), 64);
+        }
+        buffer.writeBoolean(message.chosen());
+        buffer.writeBoolean(message.ringActive());
+        buffer.writeLong(message.readyAt());
+        buffer.writeLong(message.bearFormUntil());
+        buffer.writeLong(message.serverGameTime());
+    }
+
+    public static S2CRaceSync decode(FriendlyByteBuf buffer) {
+        String raceId = buffer.readBoolean() ? buffer.readUtf(64) : null;
+        return new S2CRaceSync(
+                raceId,
+                buffer.readBoolean(),
+                buffer.readBoolean(),
+                buffer.readLong(),
+                buffer.readLong(),
+                buffer.readLong());
+    }
+
+    public static void handle(S2CRaceSync message, Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
+        context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(
+                Dist.CLIENT, () -> () -> ClientPacketHandlers.onRaceSync(message)));
+        context.setPacketHandled(true);
+    }
+}

@@ -1,6 +1,7 @@
 package com.fizik.ardalegacy;
 
 import com.fizik.ardalegacy.config.ArdaConfig;
+import com.fizik.ardalegacy.network.ArdaNetwork;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -15,5 +16,6 @@ public final class ArdaLegacy {
     public ArdaLegacy() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ArdaConfig.register(modBus);
+        ArdaNetwork.register();
     }
 }

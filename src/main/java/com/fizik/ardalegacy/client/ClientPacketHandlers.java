@@ -1,0 +1,59 @@
+package com.fizik.ardalegacy.client;
+
+import com.fizik.ardalegacy.network.S2CPlayerRaceSync;
+import com.fizik.ardalegacy.network.S2CRaceSync;
+import com.fizik.ardalegacy.race.Race;
+import com.fizik.ardalegacy.race.RaceCapability;
+import com.fizik.ardalegacy.race.RaceData;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
+public final class ClientPacketHandlers {
+    private ClientPacketHandlers() {
+    }
+
+    public static void openRaceScreen() {
+        ClientRaceScreenOpener.open();
+    }
+
+    public static void onRaceSync(S2CRaceSync message) {
+        ClientRaceCache.update(message.raceId(), message.chosen(), message.ringActive(),
+                message.readyAt(), message.bearFormUntil(), message.serverGameTime());
+        Level level = Minecraft.getInstance().level;
+        Player player = Minecraft.getInstance().player;
+        if (level == null || player == null) {
+            return;
+        }
+        RaceData data = RaceCapability.get(player);
+        if (data == null) {
+            return;
+        }
+        data.setRace(Race.byId(message.raceId()));
+        data.setChosen(message.chosen());
+        data.setRingActive(message.ringActive());
+        long remaining = Math.max(0, message.bearFormUntil() - message.serverGameTime());
+        data.setBearFormUntil(level.getGameTime() + remaining);
+        data.setRaceAbilityReadyAt(level.getGameTime()
+                + Math.max(0, message.readyAt() - message.serverGameTime()));
+    }
+
+    public static void onPlayerRaceSync(S2CPlayerRaceSync message) {
+        Level level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        Player remote = level.getPlayerByUUID(message.playerId());
+        if (remote == null) {
+            return;
+        }
+        RaceData data = RaceCapability.get(remote);
+        if (data == null) {
+            return;
+        }
+        data.setRace(Race.byId(message.raceId()));
+        data.setChosen(message.raceId() != null);
+        long remaining = Math.max(0, message.bearFormUntil() - message.serverGameTime());
+        data.setBearFormUntil(remote.level().getGameTime() + remaining);
+    }
+}

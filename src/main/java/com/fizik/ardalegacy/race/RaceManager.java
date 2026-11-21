@@ -1,6 +1,11 @@
 package com.fizik.ardalegacy.race;
 
 import com.fizik.ardalegacy.config.ArdaConfig;
+import com.fizik.ardalegacy.network.ArdaNetwork;
+import com.fizik.ardalegacy.network.S2COpenRaceScreen;
+import com.fizik.ardalegacy.network.S2CPlayerRaceSync;
+import com.fizik.ardalegacy.network.S2CRaceSync;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -9,6 +14,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 public final class RaceManager {
@@ -16,6 +23,7 @@ public final class RaceManager {
             "max_health", "attack_damage", "movement_speed", "armor",
             "armor_toughness", "attack_speed", "luck", "knockback_resistance"
     };
+    private static final Map<UUID, Integer> OPEN_DELAY = new HashMap<>();
 
     private RaceManager() {
     }
@@ -58,6 +66,8 @@ public final class RaceManager {
         data.setLastRaceChange(player.serverLevel().getGameTime());
         applyAttributes(player);
         tick(player);
+        sync(player);
+        broadcastRace(player);
     }
 
     public static void resetRace(ServerPlayer player) {
@@ -74,6 +84,8 @@ public final class RaceManager {
         data.setBearFormUntil(0);
         data.setLifestealUntil(0);
         data.setFallImmuneUntil(0);
+        sync(player);
+        broadcastRace(player);
     }
 
     public static void onLogin(ServerPlayer player) {
@@ -85,15 +97,76 @@ public final class RaceManager {
             applyAttributes(player);
             tick(player);
         }
+        sync(player);
+        broadcastRace(player);
+        sendAllRacesTo(player);
+        if (!data.isChosen()) {
+            OPEN_DELAY.put(player.getUUID(), 4);
+        }
     }
 
     public static void onRespawn(ServerPlayer player) {
         onLogin(player);
     }
 
+    public static void sync(ServerPlayer player) {
+        RaceData data = RaceCapability.get(player);
+        if (data == null) {
+            return;
+        }
+        String raceId = data.getRace() == null ? null : data.getRace().id();
+        ArdaNetwork.sendToPlayer(player, new S2CRaceSync(
+                raceId,
+                data.isChosen(),
+                data.isRingActive(),
+                data.getRaceAbilityReadyAt(),
+                data.getBearFormUntil(),
+                player.serverLevel().getGameTime()));
+    }
+
+    public static void openScreen(ServerPlayer player) {
+        ArdaNetwork.sendToPlayer(player, new S2COpenRaceScreen());
+    }
+
+    public static void broadcastRace(ServerPlayer player) {
+        RaceData data = RaceCapability.get(player);
+        if (data == null) {
+            return;
+        }
+        String raceId = data.getRace() == null ? null : data.getRace().id();
+        ArdaNetwork.sendToAll(new S2CPlayerRaceSync(
+                player.getUUID(), raceId, data.getBearFormUntil(), player.serverLevel().getGameTime()));
+    }
+
+    public static void sendAllRacesTo(ServerPlayer newcomer) {
+        MinecraftServer server = newcomer.getServer();
+        if (server == null) {
+            return;
+        }
+        long gameTime = newcomer.serverLevel().getGameTime();
+        for (ServerPlayer other : server.getPlayerList().getPlayers()) {
+            RaceData data = RaceCapability.get(other);
+            if (data == null) {
+                continue;
+            }
+            String raceId = data.getRace() == null ? null : data.getRace().id();
+            ArdaNetwork.sendToPlayer(newcomer, new S2CPlayerRaceSync(
+                    other.getUUID(), raceId, data.getBearFormUntil(), gameTime));
+        }
+    }
+
     public static void tick(ServerPlayer player) {
         if (!ArdaConfig.enableRaces() || player.tickCount % 10 != 0) {
             return;
+        }
+        Integer delay = OPEN_DELAY.get(player.getUUID());
+        if (delay != null) {
+            if (delay <= 1) {
+                OPEN_DELAY.remove(player.getUUID());
+                openScreen(player);
+            } else {
+                OPEN_DELAY.put(player.getUUID(), delay - 1);
+            }
         }
         RaceData data = RaceCapability.get(player);
         if (data == null || data.getRace() == null) {
