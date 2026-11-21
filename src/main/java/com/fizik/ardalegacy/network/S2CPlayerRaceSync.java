@@ -4,6 +4,7 @@ import com.fizik.ardalegacy.client.ClientPacketHandlers;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.UUID;
@@ -28,6 +29,10 @@ public record S2CPlayerRaceSync(UUID playerId, String raceId, long bearFormUntil
 
     public static void handle(S2CPlayerRaceSync message, Supplier<NetworkEvent.Context> contextSupplier) {
         NetworkEvent.Context context = contextSupplier.get();
+        if (context.getDirection() != NetworkDirection.PLAY_TO_CLIENT) {
+            context.setPacketHandled(true);
+            return;
+        }
         context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(
                 Dist.CLIENT, () -> () -> ClientPacketHandlers.onPlayerRaceSync(message)));
         context.setPacketHandled(true);

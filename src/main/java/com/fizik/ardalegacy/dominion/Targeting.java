@@ -48,6 +48,34 @@ public final class Targeting {
         return target instanceof Enemy;
     }
 
+    public static boolean isOffensiveTeamTarget(@Nullable String ownerTeam,
+                                                @Nullable String targetTeam,
+                                                boolean pvpEnabled) {
+        if (!pvpEnabled) {
+            return false;
+        }
+        return ownerTeam == null || !ownerTeam.equals(targetTeam);
+    }
+
+    public static boolean isServantTarget(Player owner, LivingEntity target) {
+        if (target == owner || !target.isAlive()) {
+            return false;
+        }
+        if (target instanceof Player other) {
+            return isOffensiveTeamTarget(
+                    owner.getTeam() == null ? null : owner.getTeam().getName(),
+                    other.getTeam() == null ? null : other.getTeam().getName(),
+                    ArdaConfig.dominationPvp());
+        }
+        if (DominionManager.isServantOf(target, owner.getUUID())) {
+            return false;
+        }
+        if (target instanceof TamableAnimal pet) {
+            return pet.getOwner() == null;
+        }
+        return true;
+    }
+
     public static List<LivingEntity> nearby(ServerPlayer source, double radius) {
         return source.serverLevel().getEntitiesOfClass(LivingEntity.class,
                 source.getBoundingBox().inflate(radius), entity -> entity != source);

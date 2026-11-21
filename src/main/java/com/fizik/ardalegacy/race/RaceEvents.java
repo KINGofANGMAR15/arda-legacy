@@ -1,7 +1,10 @@
 package com.fizik.ardalegacy.race;
 
 import com.fizik.ardalegacy.ArdaLegacy;
+import com.fizik.ardalegacy.network.ArdaNetwork;
+import com.fizik.ardalegacy.network.S2CPlayerRaceSync;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -31,10 +34,39 @@ public final class RaceEvents {
         if (!(event.getEntity() instanceof ServerPlayer fresh)) {
             return;
         }
-        RaceData oldData = RaceCapability.getOptional(event.getOriginal()).orElse(null);
-        RaceData newData = RaceCapability.get(fresh);
-        if (oldData != null && newData != null) {
-            newData.copyFrom(oldData);
+        Player original = event.getOriginal();
+        original.reviveCaps();
+        try {
+            RaceData oldData = RaceCapability.getOptional(original).orElse(null);
+            RaceData newData = RaceCapability.get(fresh);
+            if (oldData != null && newData != null) {
+                newData.copyFrom(oldData);
+            }
+        } finally {
+            original.invalidateCaps();
+        }
+    }
+
+    @SubscribeEvent
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (!(event.getEntity() instanceof ServerPlayer tracker)
+                || !(event.getTarget() instanceof ServerPlayer tracked)) {
+            return;
+        }
+        RaceData data = RaceCapability.get(tracked);
+        if (data == null) {
+            return;
+        }
+        String raceId = data.getRace() == null ? null : data.getRace().id();
+        ArdaNetwork.sendToPlayer(tracker, new S2CPlayerRaceSync(
+                tracked.getUUID(), raceId, data.getBearFormUntil(),
+                tracked.serverLevel().getGameTime()));
+    }
+
+    @SubscribeEvent
+    public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            RaceManager.sync(player);
         }
     }
 

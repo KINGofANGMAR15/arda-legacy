@@ -36,6 +36,7 @@ public final class ClientPacketHandlers {
         data.setBearFormUntil(level.getGameTime() + remaining);
         data.setRaceAbilityReadyAt(level.getGameTime()
                 + Math.max(0, message.readyAt() - message.serverGameTime()));
+        player.refreshDimensions();
     }
 
     public static void onPlayerRaceSync(S2CPlayerRaceSync message) {
@@ -55,5 +56,6 @@ public final class ClientPacketHandlers {
         data.setChosen(message.raceId() != null);
         long remaining = Math.max(0, message.bearFormUntil() - message.serverGameTime());
         data.setBearFormUntil(remote.level().getGameTime() + remaining);
+        remote.refreshDimensions();
     }
 }

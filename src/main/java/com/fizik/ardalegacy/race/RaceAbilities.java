@@ -28,7 +28,11 @@ public final class RaceAbilities {
         ServerLevel level = player.serverLevel();
         long now = level.getGameTime();
         RaceData data = RaceCapability.get(player);
-        if (data == null || !canUse(data, now)) {
+        if (data == null || data.getRace() == null) {
+            player.displayClientMessage(Component.translatable("message.ardalegacy.race.required"), true);
+            return false;
+        }
+        if (!canUse(data, now)) {
             return false;
         }
         RaceAbility ability = RaceDefinitions.get(data.getRace()).activeAbility();
@@ -147,6 +151,7 @@ public final class RaceAbilities {
         if (data != null) {
             data.setBearFormUntil(player.serverLevel().getGameTime() + duration);
         }
+        player.refreshDimensions();
         player.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE,
                 player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.8, 1.0, 0.8, 0.02);
         player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),

@@ -1,6 +1,7 @@
 package com.fizik.ardalegacy.command;
 
 import com.fizik.ardalegacy.ArdaLegacy;
+import com.fizik.ardalegacy.dominion.DominionEvents;
 import com.fizik.ardalegacy.dominion.DominionManager;
 import com.fizik.ardalegacy.item.ArdaItems;
 import com.fizik.ardalegacy.race.Race;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -260,7 +262,57 @@ public final class ArdaCommands {
             if (listener != null) {
                 listener.discard();
             }
+
             RaceManager.resetRace(player);
+            boolean wasInvulnerable = player.isInvulnerable();
+            player.setInvulnerable(true);
+            player.setHealth(player.getMaxHealth());
+            boolean noRaceR = !RaceAbilities.use(player);
+            ok &= noRaceR;
+            report.append("noRaceR=").append(noRaceR).append("; ");
+
+            RaceManager.setRace(player, Race.TROLL, true);
+            player.refreshDimensions();
+            float trollHeight = (float) player.getBoundingBox().getYsize();
+            float trollEye = player.getEyeHeight();
+            boolean trollSize = trollHeight > 2.0f && trollEye > 1.8f;
+            boolean trollHealth = Math.abs(player.getHealth() - player.getMaxHealth()) < 0.01f;
+            ok &= trollSize && trollHealth;
+            report.append("trollSize=").append(trollSize)
+                    .append(" (").append(String.format("%.2f", trollHeight)).append("/")
+                    .append(String.format("%.2f", trollEye)).append("), health=")
+                    .append(trollHealth).append("; ");
+
+            RaceManager.setRace(player, Race.HUMAN, true);
+            player.refreshDimensions();
+            boolean normalSize = Math.abs(player.getBoundingBox().getYsize() - 1.8f) < 0.05f;
+            ok &= normalSize;
+            report.append("normalSize=").append(normalSize).append("; ");
+
+            RaceManager.setRace(player, Race.BEORNING, true);
+            data.setRaceAbilityReadyAt(0);
+            boolean bearUsed = RaceAbilities.use(player);
+            player.refreshDimensions();
+            boolean bearSize = player.getBoundingBox().getYsize() > 1.9f;
+            ok &= bearUsed && bearSize;
+            report.append("bearForm=").append(bearUsed).append(", bearSize=").append(bearSize).append("; ");
+            data.setBearFormUntil(0);
+            player.refreshDimensions();
+            boolean bearEnded = Math.abs(player.getBoundingBox().getYsize() - 1.8f) < 0.05f;
+            ok &= bearEnded;
+            report.append("bearEnded=").append(bearEnded).append("; ");
+
+            RaceManager.setRace(player, Race.MAIA, true);
+            player.getInventory().add(new ItemStack(ArdaItems.ONE_RING.get()));
+            player.getCooldowns().removeCooldown(ArdaItems.ONE_RING.get());
+            boolean ringLogoutOn = RingManager.toggle(player);
+            DominionEvents.onLogout(new PlayerEvent.PlayerLoggedOutEvent(player));
+            boolean ringLogoutOff = !data.isRingActive();
+            ok &= ringLogoutOn && ringLogoutOff;
+            report.append("logoutRingOff=").append(ringLogoutOff).append("; ");
+
+            RaceManager.resetRace(player);
+            player.setInvulnerable(wasInvulnerable);
         }
 
         boolean result = ok;

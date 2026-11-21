@@ -2,6 +2,7 @@ package com.fizik.ardalegacy.dominion;
 
 import com.fizik.ardalegacy.ArdaLegacy;
 import com.fizik.ardalegacy.race.RingManager;
+import com.fizik.ardalegacy.race.TimedAttributes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -67,9 +68,7 @@ public final class DominionEvents {
             return;
         }
         ServerPlayer owner = server.getPlayerList().getPlayer(ownerId.get());
-        if (owner != null && (newTarget == owner
-                || DominionManager.isServantOf(newTarget, ownerId.get())
-                || Targeting.isAlly(owner, newTarget))) {
+        if (owner != null && !Targeting.isServantTarget(owner, newTarget)) {
             event.setNewTarget(null);
         }
     }
@@ -91,6 +90,8 @@ public final class DominionEvents {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            RingManager.deactivate(player);
+            TimedAttributes.clear(player);
             DominionManager.releaseAll(player);
         }
     }

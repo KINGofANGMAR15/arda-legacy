@@ -3,9 +3,12 @@ package com.fizik.ardalegacy.network;
 import com.fizik.ardalegacy.ArdaLegacy;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
+
+import java.util.Optional;
 
 public final class ArdaNetwork {
     private static final String PROTOCOL = "1";
@@ -22,15 +25,20 @@ public final class ArdaNetwork {
 
     public static void register() {
         CHANNEL.registerMessage(nextId++, S2COpenRaceScreen.class,
-                S2COpenRaceScreen::encode, S2COpenRaceScreen::decode, S2COpenRaceScreen::handle);
+                S2COpenRaceScreen::encode, S2COpenRaceScreen::decode, S2COpenRaceScreen::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(nextId++, S2CRaceSync.class,
-                S2CRaceSync::encode, S2CRaceSync::decode, S2CRaceSync::handle);
+                S2CRaceSync::encode, S2CRaceSync::decode, S2CRaceSync::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(nextId++, S2CPlayerRaceSync.class,
-                S2CPlayerRaceSync::encode, S2CPlayerRaceSync::decode, S2CPlayerRaceSync::handle);
+                S2CPlayerRaceSync::encode, S2CPlayerRaceSync::decode, S2CPlayerRaceSync::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(nextId++, C2SChooseRace.class,
-                C2SChooseRace::encode, C2SChooseRace::decode, C2SChooseRace::handle);
+                C2SChooseRace::encode, C2SChooseRace::decode, C2SChooseRace::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(nextId++, C2SUseRaceAbility.class,
-                C2SUseRaceAbility::encode, C2SUseRaceAbility::decode, C2SUseRaceAbility::handle);
+                C2SUseRaceAbility::encode, C2SUseRaceAbility::decode, C2SUseRaceAbility::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
     public static <MSG> void sendToPlayer(ServerPlayer player, MSG message) {

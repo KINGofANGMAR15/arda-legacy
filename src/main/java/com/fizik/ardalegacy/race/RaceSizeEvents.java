@@ -23,10 +23,7 @@ public final class RaceSizeEvents {
         }
         boolean bear = data.getRace() == Race.BEORNING
                 && data.getBearFormUntil() > player.level().getGameTime();
-        float scale = RaceSize.scaleFor(data.getRace(), bear);
-        if (data.getRace() == Race.TROLL) {
-            scale *= (float) (ArdaConfig.trollSizeScale() / 1.25);
-        }
+        float scale = RaceSize.scaleFor(data.getRace(), bear, ArdaConfig.trollSizeScale());
         if (scale == 1.0f) {
             return;
         }

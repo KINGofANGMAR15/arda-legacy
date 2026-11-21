@@ -1,6 +1,7 @@
 package com.fizik.ardalegacy.client;
 
 import com.fizik.ardalegacy.ArdaLegacy;
+import com.fizik.ardalegacy.config.ArdaConfig;
 import com.fizik.ardalegacy.race.Race;
 import com.fizik.ardalegacy.race.RaceCapability;
 import com.fizik.ardalegacy.race.RaceData;
@@ -25,7 +26,7 @@ public final class RaceRenderEvents {
         }
         boolean bear = data.getRace() == Race.BEORNING
                 && data.getBearFormUntil() > player.level().getGameTime();
-        float scale = RaceSize.scaleFor(data.getRace(), bear);
+        float scale = RaceSize.scaleFor(data.getRace(), bear, ArdaConfig.trollSizeScale());
         if (scale != 1.0f) {
             event.getPoseStack().scale(scale, scale, scale);
         }

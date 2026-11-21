@@ -5,8 +5,12 @@ public final class RaceSize {
     }
 
     public static float scaleFor(Race race, boolean bearForm) {
+        return scaleFor(race, bearForm, 1.25D);
+    }
+
+    public static float scaleFor(Race race, boolean bearForm, double trollScale) {
         if (race == Race.TROLL) {
-            return 1.25f;
+            return (float) trollScale;
         }
         if (race == Race.BEORNING && bearForm) {
             return 1.15f;

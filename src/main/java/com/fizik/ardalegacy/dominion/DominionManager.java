@@ -120,16 +120,17 @@ public final class DominionManager {
         }
         Entity entity = level.getEntity(entityId);
         Scoreboard scoreboard = level.getScoreboard();
-        if (entity != null) {
-            PlayerTeam team = scoreboard.getPlayerTeam(entry.teamName());
-            if (team != null) {
-                scoreboard.removePlayerFromTeam(entity.getStringUUID(), team);
-                if (team.getPlayers().isEmpty()) {
-                    scoreboard.removePlayerTeam(team);
-                }
-            } else {
-                scoreboard.removePlayerFromTeam(entity.getStringUUID());
+        String scoreboardName = entity == null ? entityId.toString() : entity.getStringUUID();
+        PlayerTeam team = scoreboard.getPlayerTeam(entry.teamName());
+        if (team != null && team.getPlayers().contains(scoreboardName)) {
+            scoreboard.removePlayerFromTeam(scoreboardName, team);
+            if (team.getPlayers().isEmpty()) {
+                scoreboard.removePlayerTeam(team);
             }
+        } else {
+            scoreboard.removePlayerFromTeam(scoreboardName);
+        }
+        if (entity != null) {
             if (entity instanceof Mob mob) {
                 mob.setTarget(null);
                 mob.getNavigation().stop();
@@ -183,6 +184,9 @@ public final class DominionManager {
             }
 
             Entity entity = level.getEntity(entityId);
+            if (entity == null) {
+                continue; // chunk unloaded; keep the servant data
+            }
             if (!(entity instanceof Mob mob) || !mob.isAlive() || mob.isNoAi()) {
                 release(level, entityId);
                 continue;
@@ -236,19 +240,6 @@ public final class DominionManager {
     }
 
     private static boolean isValidTarget(ServerPlayer owner, LivingEntity target) {
-        if (target == owner || !target.isAlive()) {
-            return false;
-        }
-        if (isServantOf(target, owner.getUUID())) {
-            return false;
-        }
-        if (target instanceof Player && !ArdaConfig.dominationPvp()) {
-            return false;
-        }
-        if (target instanceof TamableAnimal pet
-                && pet.getOwner() != null && pet.getOwner() != owner) {
-            return false;
-        }
-        return !Targeting.isAlly(owner, target);
+        return Targeting.isServantTarget(owner, target);
     }
 }

@@ -17,4 +17,12 @@ class RaceManagerTest {
         assertFalse(RaceManager.canChangeRace(data, 6999, 6000));
         assertTrue(RaceManager.canChangeRace(data, 7000, 6000));
     }
+
+    @Test void healthBonusIsToppedUpOnlyFromThePreviousMaximum() {
+        assertTrue(RaceManager.shouldTopUpHealth(20.0f, 30.0f, 10.0));
+        assertTrue(RaceManager.shouldTopUpHealth(20.0f, 24.0f, 4.0));
+        assertFalse(RaceManager.shouldTopUpHealth(15.0f, 30.0f, 10.0));
+        assertFalse(RaceManager.shouldTopUpHealth(24.0f, 24.0f, 4.0));
+        assertFalse(RaceManager.shouldTopUpHealth(20.0f, 20.0f, 0.0));
+    }
 }

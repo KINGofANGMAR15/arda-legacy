@@ -66,11 +66,16 @@ public final class RaceManager {
         if (old != null) {
             removeModifiersFor(player, old);
         }
+        TimedAttributes.clear(player);
         data.setRace(race);
         data.setChosen(true);
         data.setLastRaceChange(player.serverLevel().getGameTime());
+        data.setBearFormUntil(0);
+        data.setLifestealUntil(0);
+        data.setFallImmuneUntil(0);
         applyAttributes(player);
         tick(player);
+        player.refreshDimensions();
         sync(player);
         broadcastRace(player);
     }
@@ -83,6 +88,7 @@ public final class RaceManager {
         if (data.isRingActive()) {
             RingManager.deactivate(player);
         }
+        TimedAttributes.clear(player);
         removeAttributes(player);
         data.setRace(null);
         data.setChosen(false);
@@ -93,6 +99,7 @@ public final class RaceManager {
         data.setLifestealUntil(0);
         data.setFallImmuneUntil(0);
         DominionManager.releaseAll(player);
+        player.refreshDimensions();
         sync(player);
         broadcastRace(player);
     }
@@ -105,6 +112,11 @@ public final class RaceManager {
         if (data.getRace() != null) {
             applyAttributes(player);
             tick(player);
+            player.refreshDimensions();
+        }
+        if (data.isRingActive()
+                && (data.getRace() == null || !RingManager.isRingInInventory(player))) {
+            RingManager.deactivate(player);
         }
         sync(player);
         broadcastRace(player);
@@ -181,6 +193,11 @@ public final class RaceManager {
         if (data == null || data.getRace() == null) {
             return;
         }
+        if (data.getRace() == Race.BEORNING && data.getBearFormUntil() > 0
+                && data.getBearFormUntil() <= player.serverLevel().getGameTime()) {
+            data.setBearFormUntil(0);
+            player.refreshDimensions();
+        }
         for (RaceEffect effect : RaceDefinitions.get(data.getRace()).passiveEffects()) {
             MobEffectInstance current = player.getEffect(effect.effect());
             if (current == null || current.getDuration() < 20) {
@@ -225,12 +242,23 @@ public final class RaceManager {
                 definition.knockbackResistanceBonus(), AttributeModifier.Operation.ADDITION);
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
+        } else if (shouldTopUpHealth(player.getHealth(), player.getMaxHealth(),
+                definition.maxHealthBonus())) {
+            player.setHealth(player.getMaxHealth());
         }
+    }
+
+    public static boolean shouldTopUpHealth(float current, float max, double bonus) {
+        return bonus > 0.0D && current < max
+                && Math.abs(current - (max - (float) bonus)) < 0.01f;
     }
 
     public static void removeAttributes(ServerPlayer player) {
         for (Race race : Race.values()) {
             removeModifiersFor(player, race);
+        }
+        if (player.getHealth() > player.getMaxHealth()) {
+            player.setHealth(player.getMaxHealth());
         }
     }
 

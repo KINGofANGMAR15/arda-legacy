@@ -16,4 +16,10 @@ class RaceSizeTest {
         assertEquals(1.0f, RaceSize.scaleFor(Race.ELF, false), 0.001f);
         assertEquals(1.0f, RaceSize.scaleFor(Race.BEORNING, false), 0.001f);
     }
+
+    @Test void configuredTrollScaleIsSharedWithTheRenderer() {
+        assertEquals(1.5f, RaceSize.scaleFor(Race.TROLL, false, 1.5), 0.001f);
+        assertEquals(1.15f, RaceSize.scaleFor(Race.BEORNING, true, 1.5), 0.001f);
+        assertEquals(1.0f, RaceSize.scaleFor(Race.ELF, false, 1.5), 0.001f);
+    }
 }
