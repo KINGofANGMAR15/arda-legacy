@@ -57,6 +57,9 @@ public final class RaceManager {
         if (data == null || race == null) {
             return;
         }
+        if (data.isRingActive()) {
+            RingManager.deactivate(player);
+        }
         Race old = data.getRace();
         if (old != null) {
             removeModifiersFor(player, old);
@@ -74,6 +77,9 @@ public final class RaceManager {
         RaceData data = RaceCapability.get(player);
         if (data == null) {
             return;
+        }
+        if (data.isRingActive()) {
+            RingManager.deactivate(player);
         }
         removeAttributes(player);
         data.setRace(null);
@@ -180,6 +186,9 @@ public final class RaceManager {
             }
         }
         TimedAttributes.tick(player);
+        if (data.isRingActive() && player.tickCount % 20 == 0) {
+            RingManager.tick(player);
+        }
     }
 
     public static void applyAttributes(ServerPlayer player) {
