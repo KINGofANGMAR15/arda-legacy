@@ -1,7 +1,10 @@
 package com.fizik.ardalegacy;
 
+import com.fizik.ardalegacy.config.ArdaConfig;
 import com.mojang.logging.LogUtils;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
 
 @Mod(ArdaLegacy.MOD_ID)
@@ -10,6 +13,7 @@ public final class ArdaLegacy {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public ArdaLegacy() {
-        // Registrations are added by later tasks.
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        ArdaConfig.register(modBus);
     }
 }
