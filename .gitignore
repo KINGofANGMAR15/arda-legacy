@@ -30,3 +30,4 @@ server/usercache.json
 server/whitelist.json
 server/mods/*.jar
 !server/mods/README.md
+server/usernamecache.json
