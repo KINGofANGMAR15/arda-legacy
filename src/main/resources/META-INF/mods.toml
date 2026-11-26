@@ -1,12 +1,13 @@
 modLoader="javafml"
 loaderVersion="[47,)"
-license="All Rights Reserved"
+license="MIT"
 
 [[mods]]
 modId="ardalegacy"
 version="2.0.0"
 displayName="Arda Legacy"
-authors="fizik"
+authors="Fyodor Makovka"
+displayURL="https://github.com/KINGofANGMAR15/arda-legacy"
 description='''
 LOTR-inspired races, special roles, kingdoms, the One Ring, and 54 Legendarium artifact powers.
 '''

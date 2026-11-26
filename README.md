@@ -1,5 +1,7 @@
 # Arda Legacy 2.0
 
+**Author:** Fyodor Makovka (KINGofANGMAR15) · **License:** MIT
+
 LOTR-inspired RPG layer for **Minecraft Forge 1.20.1**: six playable races, admin-only
 Nazgûl / Dark Lord / Istari roles, 13 kingdoms, 54 Legendarium artifacts, and an expanded
 One Ring with corruption and Nazgûl links.
@@ -257,8 +259,8 @@ structures, balance, UI and translations.
 
 ## Licensing
 
-- Mod code: All Rights Reserved unless changed by the author.
-- Legendarium is a separate mod and is not redistributed here.
+- Mod code and original assets: **MIT**, Copyright (c) 2026 Fyodor Makovka. See [LICENSE](LICENSE).
+- Legendarium is a separate mod, is not redistributed here, and keeps its own licence.
 - The map belongs to Cullingtron; see `server/MAP_CREDITS.txt` before public use.
 - Tolkien names and lore belong to their respective rights holders. This is a non-commercial
   fan project with no official affiliation.

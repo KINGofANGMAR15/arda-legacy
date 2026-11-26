@@ -68,5 +68,6 @@ Estate, Middle-earth Enterprises, Mojang or Microsoft. Legendarium is a separate
 is not redistributed here. The Middle-earth world belongs to its original author; see
 `server/MAP_CREDITS.txt`.
 
-By contributing you agree that your contribution can be distributed as part of this
-project.
+The mod code and original assets are released under the **MIT License** (Copyright
+(c) 2026 Fyodor Makovka, see `LICENSE`). By contributing you agree that your contribution
+is licensed under the same MIT terms and can be distributed as part of this project.
