@@ -4,6 +4,7 @@ import com.fizik.ardalegacy.config.ArdaConfig;
 import com.fizik.ardalegacy.race.Race;
 import com.fizik.ardalegacy.race.RaceCapability;
 import com.fizik.ardalegacy.race.RaceData;
+import com.fizik.ardalegacy.role.SpecialRole;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -54,9 +55,15 @@ public final class DominionManager {
         return "arda" + owner.toString().replace("-", "").substring(0, 8);
     }
 
+    public static boolean canDominate(ServerPlayer player) {
+        RaceData raceData = RaceCapability.get(player);
+        return raceData != null && raceData.isRingActive()
+                && (raceData.getRace() == Race.MAIA
+                || raceData.getSpecialRole() == SpecialRole.DARK_LORD);
+    }
+
     public static boolean dominate(ServerPlayer owner, Mob mob) {
-        RaceData raceData = RaceCapability.get(owner);
-        if (raceData == null || raceData.getRace() != Race.MAIA || !raceData.isRingActive()) {
+        if (!canDominate(owner)) {
             return false;
         }
         if (mob.level().isClientSide || !mob.isAlive() || mob.isRemoved() || mob.isNoAi()) {

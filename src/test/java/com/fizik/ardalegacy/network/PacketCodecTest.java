@@ -8,12 +8,14 @@ import static org.junit.jupiter.api.Assertions.*;
 class PacketCodecTest {
     @Test void raceSyncRoundTrip() {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        S2CRaceSync msg = new S2CRaceSync("elf", true, true, 500, 0, 1000);
+        S2CRaceSync msg = new S2CRaceSync("elf", true, true, "stealth", 3, 500, 0, 1000);
         S2CRaceSync.encode(msg, buf);
         S2CRaceSync decoded = S2CRaceSync.decode(buf);
         assertEquals("elf", decoded.raceId());
         assertTrue(decoded.chosen());
         assertTrue(decoded.ringActive());
+        assertEquals("stealth", decoded.ringMode());
+        assertEquals(3, decoded.ringCorruption());
         assertEquals(500, decoded.readyAt());
         assertEquals(0, decoded.bearFormUntil());
         assertEquals(1000, decoded.serverGameTime());
@@ -21,8 +23,10 @@ class PacketCodecTest {
 
     @Test void raceSyncNullRaceRoundTrip() {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        S2CRaceSync.encode(new S2CRaceSync(null, false, false, 0, 0, 0), buf);
-        assertNull(S2CRaceSync.decode(buf).raceId());
+        S2CRaceSync.encode(new S2CRaceSync(null, false, false, null, 0, 0, 0, 0), buf);
+        S2CRaceSync decoded = S2CRaceSync.decode(buf);
+        assertNull(decoded.raceId());
+        assertNull(decoded.ringMode());
     }
 
     @Test void chooseRaceRoundTrip() {

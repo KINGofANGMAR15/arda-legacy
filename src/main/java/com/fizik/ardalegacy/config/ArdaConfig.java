@@ -12,6 +12,7 @@ public final class ArdaConfig {
     public static final ForgeConfigSpec.BooleanValue ENABLE_RACES;
     public static final ForgeConfigSpec.IntValue RACE_CHANGE_COOLDOWN_SECONDS;
     public static final ForgeConfigSpec.DoubleValue RING_POWER_MULTIPLIER;
+    public static final ForgeConfigSpec.BooleanValue RING_DROP_ALLOWED;
     public static final ForgeConfigSpec.IntValue DOMINATION_MAX_SERVANTS;
     public static final ForgeConfigSpec.IntValue DOMINATION_DURATION_SECONDS;
     public static final ForgeConfigSpec.BooleanValue DOMINATION_PVP;
@@ -42,8 +43,10 @@ public final class ArdaConfig {
                 .define("enableRaces", true);
         RACE_CHANGE_COOLDOWN_SECONDS = server.comment("Seconds between voluntary race changes; first choice is free")
                 .defineInRange("raceChangeCooldownSeconds", 300, 0, 86400);
-        RING_POWER_MULTIPLIER = server.comment("Multiplier for the Maia ring attack bonus")
+        RING_POWER_MULTIPLIER = server.comment("Multiplier for the ring attack bonus")
                 .defineInRange("ringPowerMultiplier", 1.0D, 0.0D, 100.0D);
+        RING_DROP_ALLOWED = server.comment("Allow players to drop the One Ring with Q")
+                .define("ringDropAllowed", false);
         server.pop();
 
         server.comment("Domination settings").push("domination");
@@ -129,6 +132,10 @@ public final class ArdaConfig {
 
     public static double ringPowerMultiplier() {
         return RING_POWER_MULTIPLIER.get();
+    }
+
+    public static boolean ringDropAllowed() {
+        return RING_DROP_ALLOWED.get();
     }
 
     public static int dominationMaxServants() {

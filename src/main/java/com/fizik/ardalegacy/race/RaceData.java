@@ -15,6 +15,11 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
     private static final String TAG_CHOSEN = "Chosen";
     private static final String TAG_RING_ACTIVE = "RingActive";
     private static final String TAG_RING_MODE = "RingMode";
+    private static final String TAG_RING_CORRUPTION = "RingCorruption";
+    private static final String TAG_RING_CORRUPTION_UPDATED = "RingCorruptionUpdated";
+    private static final String TAG_RING_WRATH_READY_AT = "RingWrathReadyAt";
+    private static final String TAG_RING_CALL_READY_AT = "RingCallReadyAt";
+    private static final String TAG_RING_ABILITY_READY_AT = "RingAbilityReadyAt";
     private static final String TAG_LAST_RACE_CHANGE = "LastRaceChange";
     private static final String TAG_ABILITY_READY_AT = "RaceAbilityReadyAt";
     private static final String TAG_BEAR_FORM_UNTIL = "BearFormUntil";
@@ -27,6 +32,11 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
     private boolean chosen;
     private boolean ringActive;
     private String ringMode;
+    private int ringCorruption;
+    private long ringCorruptionUpdatedAt;
+    private long ringWrathReadyAt;
+    private long ringCallReadyAt;
+    private long ringAbilityReadyAt;
     private long lastRaceChange;
     private long raceAbilityReadyAt;
     private long bearFormUntil;
@@ -76,6 +86,46 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
 
     public void setRingMode(String ringMode) {
         this.ringMode = ringMode;
+    }
+
+    public int getRingCorruption() {
+        return ringCorruption;
+    }
+
+    public void setRingCorruption(int ringCorruption) {
+        this.ringCorruption = Math.max(0, Math.min(10, ringCorruption));
+    }
+
+    public long getRingCorruptionUpdatedAt() {
+        return ringCorruptionUpdatedAt;
+    }
+
+    public void setRingCorruptionUpdatedAt(long ringCorruptionUpdatedAt) {
+        this.ringCorruptionUpdatedAt = ringCorruptionUpdatedAt;
+    }
+
+    public long getRingWrathReadyAt() {
+        return ringWrathReadyAt;
+    }
+
+    public void setRingWrathReadyAt(long ringWrathReadyAt) {
+        this.ringWrathReadyAt = ringWrathReadyAt;
+    }
+
+    public long getRingCallReadyAt() {
+        return ringCallReadyAt;
+    }
+
+    public void setRingCallReadyAt(long ringCallReadyAt) {
+        this.ringCallReadyAt = ringCallReadyAt;
+    }
+
+    public long getRingAbilityReadyAt() {
+        return ringAbilityReadyAt;
+    }
+
+    public void setRingAbilityReadyAt(long ringAbilityReadyAt) {
+        this.ringAbilityReadyAt = ringAbilityReadyAt;
     }
 
     public long getLastRaceChange() {
@@ -139,6 +189,11 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
         this.specialRole = other.specialRole;
         this.chosen = other.chosen;
         this.ringMode = other.ringMode;
+        this.ringCorruption = other.ringCorruption;
+        this.ringCorruptionUpdatedAt = other.ringCorruptionUpdatedAt;
+        this.ringWrathReadyAt = other.ringWrathReadyAt;
+        this.ringCallReadyAt = other.ringCallReadyAt;
+        this.ringAbilityReadyAt = other.ringAbilityReadyAt;
         this.lastRaceChange = other.lastRaceChange;
         this.raceAbilityReadyAt = other.raceAbilityReadyAt;
         this.bearFormUntil = other.bearFormUntil;
@@ -163,6 +218,11 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
         if (ringMode != null) {
             tag.putString(TAG_RING_MODE, ringMode);
         }
+        tag.putInt(TAG_RING_CORRUPTION, ringCorruption);
+        tag.putLong(TAG_RING_CORRUPTION_UPDATED, ringCorruptionUpdatedAt);
+        tag.putLong(TAG_RING_WRATH_READY_AT, ringWrathReadyAt);
+        tag.putLong(TAG_RING_CALL_READY_AT, ringCallReadyAt);
+        tag.putLong(TAG_RING_ABILITY_READY_AT, ringAbilityReadyAt);
         tag.putLong(TAG_LAST_RACE_CHANGE, lastRaceChange);
         tag.putLong(TAG_ABILITY_READY_AT, raceAbilityReadyAt);
         tag.putLong(TAG_BEAR_FORM_UNTIL, bearFormUntil);
@@ -184,6 +244,11 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
         this.chosen = tag.getBoolean(TAG_CHOSEN);
         this.ringActive = tag.getBoolean(TAG_RING_ACTIVE);
         this.ringMode = tag.contains(TAG_RING_MODE) ? tag.getString(TAG_RING_MODE) : null;
+        setRingCorruption(tag.getInt(TAG_RING_CORRUPTION));
+        this.ringCorruptionUpdatedAt = tag.getLong(TAG_RING_CORRUPTION_UPDATED);
+        this.ringWrathReadyAt = tag.getLong(TAG_RING_WRATH_READY_AT);
+        this.ringCallReadyAt = tag.getLong(TAG_RING_CALL_READY_AT);
+        this.ringAbilityReadyAt = tag.getLong(TAG_RING_ABILITY_READY_AT);
         this.lastRaceChange = tag.getLong(TAG_LAST_RACE_CHANGE);
         this.raceAbilityReadyAt = tag.getLong(TAG_ABILITY_READY_AT);
         this.bearFormUntil = tag.getLong(TAG_BEAR_FORM_UNTIL);

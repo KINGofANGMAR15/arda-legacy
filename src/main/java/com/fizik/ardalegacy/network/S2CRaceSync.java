@@ -13,6 +13,8 @@ public record S2CRaceSync(
         String raceId,
         boolean chosen,
         boolean ringActive,
+        String ringMode,
+        int ringCorruption,
         long readyAt,
         long bearFormUntil,
         long serverGameTime
@@ -24,6 +26,11 @@ public record S2CRaceSync(
         }
         buffer.writeBoolean(message.chosen());
         buffer.writeBoolean(message.ringActive());
+        buffer.writeBoolean(message.ringMode() != null);
+        if (message.ringMode() != null) {
+            buffer.writeUtf(message.ringMode(), 32);
+        }
+        buffer.writeVarInt(message.ringCorruption());
         buffer.writeLong(message.readyAt());
         buffer.writeLong(message.bearFormUntil());
         buffer.writeLong(message.serverGameTime());
@@ -35,6 +42,8 @@ public record S2CRaceSync(
                 raceId,
                 buffer.readBoolean(),
                 buffer.readBoolean(),
+                buffer.readBoolean() ? buffer.readUtf(32) : null,
+                buffer.readVarInt(),
                 buffer.readLong(),
                 buffer.readLong(),
                 buffer.readLong());

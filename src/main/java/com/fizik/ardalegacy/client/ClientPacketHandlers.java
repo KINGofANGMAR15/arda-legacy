@@ -26,6 +26,7 @@ public final class ClientPacketHandlers {
 
     public static void onRaceSync(S2CRaceSync message) {
         ClientRaceCache.update(message.raceId(), message.chosen(), message.ringActive(),
+                message.ringMode(), message.ringCorruption(),
                 message.readyAt(), message.bearFormUntil(), message.serverGameTime());
         Level level = Minecraft.getInstance().level;
         Player player = Minecraft.getInstance().player;
@@ -39,6 +40,8 @@ public final class ClientPacketHandlers {
         data.setRace(Race.byId(message.raceId()));
         data.setChosen(message.chosen());
         data.setRingActive(message.ringActive());
+        data.setRingMode(message.ringMode());
+        data.setRingCorruption(message.ringCorruption());
         long remaining = Math.max(0, message.bearFormUntil() - message.serverGameTime());
         data.setBearFormUntil(level.getGameTime() + remaining);
         data.setRaceAbilityReadyAt(level.getGameTime()

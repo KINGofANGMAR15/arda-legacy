@@ -1,5 +1,6 @@
 package com.fizik.ardalegacy.race;
 
+import com.fizik.ardalegacy.artifact.ArtifactManager;
 import com.fizik.ardalegacy.config.ArdaConfig;
 import com.fizik.ardalegacy.dominion.DominionManager;
 import com.fizik.ardalegacy.kingdom.KingdomManager;
@@ -97,6 +98,11 @@ public final class RaceManager {
         data.setChosen(false);
         data.setRingActive(false);
         data.setRingMode(null);
+        data.setRingCorruption(0);
+        data.setRingCorruptionUpdatedAt(0);
+        data.setRingWrathReadyAt(0);
+        data.setRingCallReadyAt(0);
+        data.setRingAbilityReadyAt(0);
         data.setRaceAbilityReadyAt(0);
         data.setBearFormUntil(0);
         data.setLifestealUntil(0);
@@ -143,6 +149,8 @@ public final class RaceManager {
                 raceId,
                 data.isChosen(),
                 data.isRingActive(),
+                data.getRingMode(),
+                data.getRingCorruption(),
                 data.getRaceAbilityReadyAt(),
                 data.getBearFormUntil(),
                 player.serverLevel().getGameTime()));
@@ -218,12 +226,14 @@ public final class RaceManager {
         TimedAttributes.tick(player);
         SpecialRoleManager.tick(player);
         KingdomManager.tick(player);
-        if (data.isRingActive() && player.tickCount % 20 == 0) {
+        ArtifactManager.tick(player);
+        if (player.tickCount % 20 == 0) {
             RingManager.tick(player);
         }
     }
 
     public static void applyAttributes(ServerPlayer player) {
+        ArtifactManager.applyAttributes(player);
         RaceData data = RaceCapability.get(player);
         if (data == null || data.getRace() == null) {
             return;
@@ -268,6 +278,7 @@ public final class RaceManager {
         }
         SpecialRoleManager.removeAttributes(player);
         KingdomManager.removeAttributes(player);
+        ArtifactManager.removeAttributes(player);
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
         }

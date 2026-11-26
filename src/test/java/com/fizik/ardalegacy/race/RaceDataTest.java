@@ -14,6 +14,11 @@ class RaceDataTest {
         data.setSpecialRole(SpecialRole.ISTARI);
         data.setRingActive(true);
         data.setRingMode("stealth");
+        data.setRingCorruption(4);
+        data.setRingCorruptionUpdatedAt(321);
+        data.setRingWrathReadyAt(654);
+        data.setRingCallReadyAt(987);
+        data.setRingAbilityReadyAt(135);
         data.setLastRaceChange(123);
         data.setRaceAbilityReadyAt(456);
         data.setBearFormUntil(789);
@@ -30,6 +35,11 @@ class RaceDataTest {
         assertTrue(copy.isChosen());
         assertTrue(copy.isRingActive());
         assertEquals("stealth", copy.getRingMode());
+        assertEquals(4, copy.getRingCorruption());
+        assertEquals(321, copy.getRingCorruptionUpdatedAt());
+        assertEquals(654, copy.getRingWrathReadyAt());
+        assertEquals(987, copy.getRingCallReadyAt());
+        assertEquals(135, copy.getRingAbilityReadyAt());
         assertEquals(123, copy.getLastRaceChange());
         assertEquals(456, copy.getRaceAbilityReadyAt());
         assertEquals(789, copy.getBearFormUntil());

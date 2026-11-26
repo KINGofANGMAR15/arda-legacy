@@ -1,0 +1,502 @@
+{
+  "artifacts": [
+    {
+      "item": "legendarium:weapon_acharn",
+      "ability": "ground_slam",
+      "cooldown": 25,
+      "favored": "dwarf",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_aeglos",
+      "ability": "frost_nova",
+      "cooldown": 30,
+      "favored": "elf",
+      "passive": {
+        "attack": 1,
+        "slow_falling": true
+      }
+    },
+    {
+      "item": "legendarium:weapon_alatar",
+      "ability": "arcane",
+      "cooldown": 25,
+      "favored": "istari",
+      "passive": {
+        "max_health": 2
+      }
+    },
+    {
+      "item": "legendarium:weapon_angrist",
+      "ability": "dash",
+      "cooldown": 20,
+      "favored": "dwarf",
+      "passive": {
+        "attack_speed": 0.5
+      }
+    },
+    {
+      "item": "legendarium:weapon_anguirel",
+      "ability": "lifesteal",
+      "cooldown": 45,
+      "favored": "uruk",
+      "passive": {
+        "attack": 1,
+        "lifesteal": 0.1
+      }
+    },
+    {
+      "item": "legendarium:weapon_aranruth",
+      "ability": "holy_nova",
+      "cooldown": 30,
+      "favored": "human",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_azog",
+      "ability": "ground_slam",
+      "cooldown": 25,
+      "favored": "uruk",
+      "passive": {
+        "attack": 2
+      }
+    },
+    {
+      "item": "legendarium:weapon_balin",
+      "ability": "whirlwind",
+      "cooldown": 25,
+      "favored": "dwarf",
+      "passive": {
+        "armor": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_barazanthual",
+      "ability": "ground_slam",
+      "cooldown": 25,
+      "favored": "dwarf",
+      "passive": {
+        "armor": 2
+      }
+    },
+    {
+      "item": "legendarium:weapon_bolg",
+      "ability": "ground_slam",
+      "cooldown": 25,
+      "favored": "goblin",
+      "passive": {
+        "attack": 1,
+        "max_health": 2
+      }
+    },
+    {
+      "item": "legendarium:weapon_boromir",
+      "ability": "rally",
+      "cooldown": 40,
+      "favored": "human",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_celeborn",
+      "ability": "frost_nova",
+      "cooldown": 30,
+      "favored": "elf",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_dagmor",
+      "ability": "poison",
+      "cooldown": 30,
+      "favored": "uruk",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_dain",
+      "ability": "ground_slam",
+      "cooldown": 25,
+      "favored": "dwarf",
+      "passive": {
+        "armor": 2
+      }
+    },
+    {
+      "item": "legendarium:weapon_denethor",
+      "ability": "shield",
+      "cooldown": 35,
+      "favored": "human",
+      "passive": {
+        "max_health": 2
+      }
+    },
+    {
+      "item": "legendarium:weapon_dori",
+      "ability": "whirlwind",
+      "cooldown": 25,
+      "favored": "dwarf",
+      "passive": {
+        "armor": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_dramborleg",
+      "ability": "whirlwind",
+      "cooldown": 25,
+      "favored": "dwarf",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_durin",
+      "ability": "ground_slam",
+      "cooldown": 25,
+      "favored": "dwarf",
+      "passive": {
+        "haste": true
+      }
+    },
+    {
+      "item": "legendarium:weapon_dwalin",
+      "ability": "whirlwind",
+      "cooldown": 25,
+      "favored": "dwarf",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_eothain",
+      "ability": "rally",
+      "cooldown": 40,
+      "favored": "human",
+      "passive": {
+        "movement_speed": 0.05
+      }
+    },
+    {
+      "item": "legendarium:weapon_eowyn",
+      "ability": "rally",
+      "cooldown": 40,
+      "favored": "human",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_faramir",
+      "ability": "shield",
+      "cooldown": 35,
+      "favored": "human",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_gamling",
+      "ability": "rally",
+      "cooldown": 40,
+      "favored": "human",
+      "passive": {
+        "movement_speed": 0.05
+      }
+    },
+    {
+      "item": "legendarium:weapon_gimli",
+      "ability": "whirlwind",
+      "cooldown": 25,
+      "favored": "dwarf",
+      "passive": {
+        "armor": 2
+      }
+    },
+    {
+      "item": "legendarium:weapon_girion",
+      "ability": "arrow_rain",
+      "cooldown": 30,
+      "favored": "human",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_goblinking",
+      "ability": "arcane",
+      "cooldown": 25,
+      "favored": "goblin",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_gorbag",
+      "ability": "poison",
+      "cooldown": 30,
+      "favored": "goblin",
+      "passive": {
+        "attack_speed": 0.5
+      }
+    },
+    {
+      "item": "legendarium:weapon_gothmog",
+      "ability": "fear",
+      "cooldown": 35,
+      "favored": "uruk",
+      "passive": {
+        "attack": 2
+      }
+    },
+    {
+      "item": "legendarium:weapon_grima",
+      "ability": "stealth",
+      "cooldown": 45,
+      "favored": "human",
+      "passive": {
+        "luck": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_gurthang",
+      "ability": "lifesteal",
+      "cooldown": 45,
+      "favored": "uruk",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_guthwine",
+      "ability": "holy_nova",
+      "cooldown": 30,
+      "favored": "human",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_hadhafang",
+      "ability": "dash",
+      "cooldown": 20,
+      "favored": "elf",
+      "passive": {
+        "movement_speed": 0.05
+      }
+    },
+    {
+      "item": "legendarium:weapon_herugrim",
+      "ability": "rally",
+      "cooldown": 40,
+      "favored": "human",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_khamul",
+      "ability": "fear",
+      "cooldown": 35,
+      "favored": "nazgul",
+      "passive": {
+        "attack": 1,
+        "night_vision": true
+      }
+    },
+    {
+      "item": "legendarium:weapon_kili",
+      "ability": "dash",
+      "cooldown": 20,
+      "favored": "dwarf",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_legolas",
+      "ability": "arrow_rain",
+      "cooldown": 30,
+      "favored": "elf",
+      "passive": {
+        "movement_speed": 0.05
+      }
+    },
+    {
+      "item": "legendarium:weapon_melkor",
+      "ability": "fire_nova",
+      "cooldown": 30,
+      "favored": "dark_lord",
+      "passive": {
+        "attack": 3,
+        "movement_speed": -0.05
+      }
+    },
+    {
+      "item": "legendarium:weapon_mouthofsauron",
+      "ability": "fear",
+      "cooldown": 35,
+      "favored": "uruk",
+      "passive": {
+        "attack": 2
+      }
+    },
+    {
+      "item": "legendarium:weapon_narcil",
+      "ability": "holy_nova",
+      "cooldown": 30,
+      "favored": "human",
+      "passive": {
+        "attack": 2,
+        "armor": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_nazgul",
+      "ability": "fear",
+      "cooldown": 35,
+      "favored": "nazgul",
+      "passive": {
+        "attack": 1,
+        "lifesteal": 0.1
+      }
+    },
+    {
+      "item": "legendarium:weapon_orcrist",
+      "ability": "dash",
+      "cooldown": 20,
+      "favored": "elf",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_pallando",
+      "ability": "arcane",
+      "cooldown": 25,
+      "favored": "istari",
+      "passive": {
+        "max_health": 2
+      }
+    },
+    {
+      "item": "legendarium:weapon_radagast",
+      "ability": "beast_call",
+      "cooldown": 60,
+      "favored": "istari",
+      "passive": {
+        "max_health": 1,
+        "animal_friend": true
+      }
+    },
+    {
+      "item": "legendarium:weapon_saruman",
+      "ability": "lightning",
+      "cooldown": 25,
+      "favored": "istari",
+      "passive": {
+        "attack": 2
+      }
+    },
+    {
+      "item": "legendarium:weapon_shagrat",
+      "ability": "poison",
+      "cooldown": 30,
+      "favored": "goblin",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_thorin",
+      "ability": "whirlwind",
+      "cooldown": 25,
+      "favored": "dwarf",
+      "passive": {
+        "armor": 2
+      }
+    },
+    {
+      "item": "legendarium:weapon_thorondun",
+      "ability": "holy_nova",
+      "cooldown": 30,
+      "favored": "human",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_thrain",
+      "ability": "whirlwind",
+      "cooldown": 25,
+      "favored": "dwarf",
+      "passive": {
+        "armor": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_thranduil",
+      "ability": "frost_nova",
+      "cooldown": 30,
+      "favored": "elf",
+      "passive": {
+        "attack": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_thror",
+      "ability": "whirlwind",
+      "cooldown": 25,
+      "favored": "dwarf",
+      "passive": {
+        "armor": 1
+      }
+    },
+    {
+      "item": "legendarium:weapon_urfael",
+      "ability": "dash",
+      "cooldown": 20,
+      "favored": "elf",
+      "passive": {
+        "attack_speed": 0.5
+      }
+    },
+    {
+      "item": "legendarium:weapon_witchking",
+      "ability": "fear",
+      "cooldown": 35,
+      "favored": "nazgul",
+      "passive": {
+        "attack": 2,
+        "night_vision": true
+      }
+    },
+    {
+      "item": "legendarium:arkenstone",
+      "ability": "greed",
+      "cooldown": 60,
+      "favored": "dwarf",
+      "passive": {
+        "luck": 2,
+        "haste": true
+      }
+    },
+    {
+      "item": "legendarium:silmaril",
+      "ability": "light_of_trees",
+      "cooldown": 300,
+      "favored": "elf",
+      "passive": {
+        "max_health": 4,
+        "night_vision": true,
+        "undead_aura": true
+      }
+    }
+  ]
+}

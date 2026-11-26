@@ -1,5 +1,6 @@
 package com.fizik.ardalegacy.lang;
 
+import com.fizik.ardalegacy.artifact.ArtifactAbility;
 import com.fizik.ardalegacy.race.Race;
 import com.fizik.ardalegacy.race.RaceAbility;
 import com.fizik.ardalegacy.kingdom.Kingdom;
@@ -47,6 +48,18 @@ class LangKeysTest {
         }
         for (KingdomRank rank : KingdomRank.values())
             assertTrue(en.contains(rank.translationKey()), rank.translationKey());
+        for (ArtifactAbility ability : ArtifactAbility.values())
+            assertTrue(en.contains(ability.translationKey()), ability.translationKey());
+        for (com.fizik.ardalegacy.race.RingMode mode : com.fizik.ardalegacy.race.RingMode.values())
+            assertTrue(en.contains(mode.translationKey()), mode.translationKey());
+        assertTrue(en.contains("ring.ardalegacy.ability.terror"));
+        assertTrue(en.contains("ring.ardalegacy.ability.hide"));
+        assertTrue(en.contains("message.ardalegacy.ring.bound"));
+        assertTrue(en.contains("message.ardalegacy.ring.call"));
+        assertTrue(en.contains("artifact.ardalegacy.header"));
+        assertTrue(en.contains("artifact.ardalegacy.type.active"));
+        assertTrue(en.contains("artifact.ardalegacy.passive.header"));
+        assertTrue(en.contains("message.ardalegacy.artifact.activated"));
         assertTrue(en.contains("screen.ardalegacy.kingdom.title"));
         assertTrue(en.contains("screen.ardalegacy.kingdom.join"));
         assertTrue(en.contains("chat.ardalegacy.kingdom"));

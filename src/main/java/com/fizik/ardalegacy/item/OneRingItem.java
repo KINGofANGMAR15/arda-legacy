@@ -1,9 +1,6 @@
 package com.fizik.ardalegacy.item;
 
 import com.fizik.ardalegacy.dominion.DominionManager;
-import com.fizik.ardalegacy.race.Race;
-import com.fizik.ardalegacy.race.RaceCapability;
-import com.fizik.ardalegacy.race.RaceData;
 import com.fizik.ardalegacy.race.RingManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -24,7 +21,11 @@ public class OneRingItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
-            RingManager.toggle(serverPlayer);
+            if (player.isShiftKeyDown()) {
+                RingManager.useAbility(serverPlayer);
+            } else {
+                RingManager.toggle(serverPlayer);
+            }
         }
         return InteractionResultHolder.success(player.getItemInHand(hand));
     }
@@ -33,12 +34,9 @@ public class OneRingItem extends Item {
     public InteractionResult interactLivingEntity(ItemStack stack, Player player,
                                                   LivingEntity target, InteractionHand hand) {
         if (!player.level().isClientSide && player instanceof ServerPlayer serverPlayer
-                && player.isShiftKeyDown() && target instanceof Mob mob) {
-            RaceData data = RaceCapability.get(serverPlayer);
-            if (data != null && data.getRace() == Race.MAIA && data.isRingActive()
-                    && DominionManager.dominate(serverPlayer, mob)) {
-                return InteractionResult.SUCCESS;
-            }
+                && player.isShiftKeyDown() && target instanceof Mob mob
+                && DominionManager.dominate(serverPlayer, mob)) {
+            return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
     }

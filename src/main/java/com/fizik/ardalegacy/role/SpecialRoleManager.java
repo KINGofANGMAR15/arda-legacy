@@ -67,6 +67,10 @@ public final class SpecialRoleManager {
             return AssignmentResult.FULL;
         }
         data.setSpecialRole(role);
+        if (role == SpecialRole.DARK_LORD) {
+            data.setRingCorruption(0);
+            data.setRingCorruptionUpdatedAt(0);
+        }
         Race forced = role.forcedRace();
         if (forced != null && data.getRace() != forced) {
             RaceManager.setRace(player, forced, true);

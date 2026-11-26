@@ -5,18 +5,20 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ClientRaceCacheTest {
     @Test void cooldownIsClampedAndTicksDown() {
-        ClientRaceCache.update("elf", true, false, 200, 0, 100);
+        ClientRaceCache.update("elf", true, false, "stealth", 2, 200, 0, 100);
+        assertEquals(com.fizik.ardalegacy.race.RingMode.STEALTH, ClientRaceCache.ringMode());
+        assertEquals(2, ClientRaceCache.ringCorruption());
         assertEquals(100, ClientRaceCache.cooldownTicks());
         assertFalse(ClientRaceCache.abilityReady());
         ClientRaceCache.tick();
         assertEquals(99, ClientRaceCache.cooldownTicks());
-        ClientRaceCache.update("elf", true, false, 50, 0, 100);
+        ClientRaceCache.update("elf", true, false, "stealth", 2, 50, 0, 100);
         assertEquals(0, ClientRaceCache.cooldownTicks());
         assertTrue(ClientRaceCache.abilityReady());
     }
 
     @Test void unknownRaceIsNull() {
-        ClientRaceCache.update("saruman", false, false, 0, 0, 0);
+        ClientRaceCache.update("saruman", false, false, null, 0, 0, 0, 0);
         assertNull(ClientRaceCache.race());
     }
 

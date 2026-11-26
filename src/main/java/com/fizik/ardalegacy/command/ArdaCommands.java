@@ -100,6 +100,22 @@ public final class ArdaCommands {
                         .then(Commands.literal("list")
                                 .requires(source -> source.hasPermission(2))
                                 .executes(ArdaCommands::listRoles)))
+                .then(Commands.literal("ring")
+                        .then(Commands.literal("give")
+                                .requires(source -> source.hasPermission(3))
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(ArdaCommands::giveRing)))
+                        .then(Commands.literal("restore")
+                                .requires(source -> source.hasPermission(3))
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(ArdaCommands::restoreRing)))
+                        .then(Commands.literal("cleanse")
+                                .requires(source -> source.hasPermission(3))
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(ArdaCommands::cleanseRing)))
+                        .then(Commands.literal("call").executes(ArdaCommands::callNazgul))
+                        .then(Commands.literal("terror").executes(ArdaCommands::ringTerror))
+                        .then(Commands.literal("hide").executes(ArdaCommands::ringHide)))
                 .then(Commands.literal("selftest")
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.argument("target", EntityArgument.player())
@@ -283,6 +299,81 @@ public final class ArdaCommands {
         return 1;
     }
 
+    private static int giveRing(CommandContext<CommandSourceStack> context) {
+        Collection<ServerPlayer> targets;
+        try {
+            targets = EntityArgument.getPlayers(context, "targets");
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.player_only"));
+            return 0;
+        }
+        for (ServerPlayer target : targets) {
+            if (!RingManager.isRingInInventory(target)) {
+                target.getInventory().add(new ItemStack(ArdaItems.ONE_RING.get()));
+            }
+            context.getSource().sendSuccess(() -> Component.translatable(
+                    "command.ardalegacy.ring.given", target.getDisplayName()), false);
+        }
+        return targets.size();
+    }
+
+    private static int restoreRing(CommandContext<CommandSourceStack> context) {
+        Collection<ServerPlayer> targets;
+        try {
+            targets = EntityArgument.getPlayers(context, "targets");
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.player_only"));
+            return 0;
+        }
+        for (ServerPlayer target : targets) {
+            if (!RingManager.isRingInInventory(target)) {
+                target.getInventory().add(new ItemStack(ArdaItems.ONE_RING.get()));
+            }
+            RingManager.cleanse(target);
+            context.getSource().sendSuccess(() -> Component.translatable(
+                    "command.ardalegacy.ring.restored", target.getDisplayName()), false);
+        }
+        return targets.size();
+    }
+
+    private static int cleanseRing(CommandContext<CommandSourceStack> context) {
+        Collection<ServerPlayer> targets;
+        try {
+            targets = EntityArgument.getPlayers(context, "targets");
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.player_only"));
+            return 0;
+        }
+        for (ServerPlayer target : targets) {
+            RingManager.cleanse(target);
+            context.getSource().sendSuccess(() -> Component.translatable(
+                    "command.ardalegacy.ring.cleansed", target.getDisplayName()), false);
+        }
+        return targets.size();
+    }
+
+    private static int callNazgul(CommandContext<CommandSourceStack> context) {
+        ServerPlayer player = self(context);
+        if (player == null) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.player_only"));
+            return 0;
+        }
+        return RingManager.callNazgul(player) ? 1 : 0;
+    }
+
+    private static int ringTerror(CommandContext<CommandSourceStack> context) {
+        ServerPlayer player = self(context);
+        if (player == null) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.player_only"));
+            return 0;
+        }
+        return RingManager.useAbility(player) ? 1 : 0;
+    }
+
+    private static int ringHide(CommandContext<CommandSourceStack> context) {
+        return ringTerror(context);
+    }
+
     private static int selftest(CommandContext<CommandSourceStack> context) {
         ServerPlayer player;
         try {
@@ -434,11 +525,13 @@ public final class ArdaCommands {
         String role = data == null || data.getSpecialRole() == null
                 ? "none" : data.getSpecialRole().id();
         boolean ring = data != null && data.isRingActive();
+        String mode = data == null || data.getRingMode() == null ? "none" : data.getRingMode();
+        int corruption = data == null ? 0 : data.getRingCorruption();
         long remaining = data == null ? 0
                 : Math.max(0, data.getRaceAbilityReadyAt() - player.serverLevel().getGameTime());
         context.getSource().sendSuccess(
                 () -> Component.translatable("command.ardalegacy.arda.info",
-                        race, role, ring, remaining), false);
+                        race, role, ring, mode, corruption, remaining), false);
         return 1;
     }
 }

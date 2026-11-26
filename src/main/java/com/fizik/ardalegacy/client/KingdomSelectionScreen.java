@@ -69,11 +69,13 @@ public class KingdomSelectionScreen extends Screen {
         Kingdom current = ClientRaceCache.kingdom();
         KingdomRank rank = ClientRaceCache.kingdomRank();
         if (current != null) {
-            if (rank != null && rank.getsBonuses()) {
+            if (rank != null && rank.canInvite()) {
                 addRenderableWidget(Button.builder(
                                 Component.translatable("screen.ardalegacy.kingdom.sethome"),
                                 button -> action("sethome", null))
                         .bounds(width / 2 - 160, height / 2 + 70, 100, 20).build());
+            }
+            if (rank != null && rank.getsBonuses()) {
                 addRenderableWidget(Button.builder(
                                 Component.translatable("screen.ardalegacy.kingdom.home"),
                                 button -> action("home", null))

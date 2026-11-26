@@ -1,63 +1,197 @@
-# Arda Legacy
+# Arda Legacy 2.0
 
-LOTR-inspired mod for **Minecraft Forge 1.20.1**: 12 races, race passives and actives, the One Ring,
-domination of creatures, enhanced hearing, Troll/Bear size handling, RU/EN localization and a clean
-data-driven foundation for the Legendarium artifact plan.
+LOTR-inspired RPG layer for **Minecraft Forge 1.20.1**: six playable races, admin-only
+Nazgûl / Dark Lord / Istari roles, 13 kingdoms, 54 Legendarium artifacts, and an expanded
+One Ring with corruption and Nazgûl links.
 
-This repository currently contains **Plan 1**: races, the One Ring, domination and the core UI.
-The artifact framework for the 54 Legendarium items is Plan 2 and will build on this core.
+The mod ships with a server kit and a full Middle-earth world installer. Buildings, cities,
+NPCs and quests are intentionally left for a later stage.
 
 ## Requirements
 
 - Minecraft **1.20.1**
-- Forge **47.x** (built against 47.3.19, tested on 47.4.29)
+- Forge **47.x** (built against 47.3.19)
 - Java **17**
-- **Legendarium** (`1.20.X-Legendary-Item-v23.12.29.jar`) — optional in Plan 1, required later for artifacts
-- **Curios** (`curios-forge-5.14.1+1.20.1.jar`) — optional
+- **Legendarium / Legendary Item** `1.20.X-Legendary-Item-v23.12.29` — required for the
+  54 artifact items; without it Arda Legacy still loads and all other features work
+- **Curios** — optional
 
-Use a clean profile. Epic Fight, Expanded Combat and TACZ are **not supported in v1**: they occupy
-right-click and `R`, which this mod uses.
+Use a clean profile. Epic Fight, Expanded Combat and TACZ are not supported because they
+compete for right-click and `R`.
 
-## Install
+## What is included
 
-1. Create/choose a clean Prism (or other launcher) instance with Forge 1.20.1.
-2. Put `ardalegacy-1.0.0.jar` into `mods/`.
-3. Optionally put Legendarium and Curios into `mods/`.
-4. Launch and create a world.
+### Playable races
 
-The built jar is at `build/libs/ardalegacy-1.0.0.jar`.
+On first join the player chooses one of six races:
 
-## Controls
+| Race | Style |
+|---|---|
+| Human | adaptable, balanced |
+| Elf | speed, precision, forest affinity |
+| Dwarf | toughness, mining, armor |
+| Hobbit | luck, stealth, small size |
+| Goblin | speed, dirty tricks |
+| Uruk-hai | strength, aggression |
 
-- **R** — racial active ability (rebindable in Controls).
+The old 12-race enum is kept for save compatibility. Maia, Orc, Snaga, Beorning, Half-elf
+and Troll remain available to admins through `/race set`, but are not offered in the
+selection screen.
+
+### Special roles
+
+Assigned only by admins, with hard server-wide limits:
+
+| Role | Limit | Notes |
+|---|---|---|
+| Nazgûl | **9** | forced Human, Terror ability, ring wraith mode |
+| Dark Lord | **1** | forced Maia, domination, fear aura, +6 attack, ring power |
+| Istari | **3** | Human/Elf/Maia, Wizard's Counsel, ring hiding |
+
+Limits are enforced in `SavedData`, so they survive logout, restart and hand-edited NBT.
+
+### Kingdoms
+
+13 factions: Gondor, Lothlórien, Rohan, Isengard, Mordor, Erebor, the Shire, Lindon,
+Angmar, Mirkwood, Moria, the Blue Mountains, and Neutral.
+
+- `/kingdom` opens the selection/info screen.
+- Join is race- and role-checked; Nazgûl and the Dark Lord may only join Mordor.
+- Ranks: `RECRUIT` → `MEMBER` → `STEWARD` → `KING`.
+- Kings are appointed only with `/kingdom admin king`.
+- Kingdom chat: `/k <text>` or `/kingdom chat <text>`.
+- Wars, peace, shared home and same-kingdom friendly-fire protection are implemented.
+- Members get kingdom bonuses and passive effects; recruits do not.
+- Territory ownership, sieges and region capture are **not** implemented yet.
+
+### Legendarium artifacts
+
+All **54** Legendarium items have a data-driven entry in
+`data/ardalegacy/artifacts.json`:
+
+- right-click activates the artifact ability (Shift+right-click does not);
+- passive bonuses apply while held in the main hand or offhand;
+- server-side cooldowns per player and per item;
+- a favored race gets a shorter cooldown and a stronger effect;
+- tooltips show the ability, cooldown, favored race and passive bonuses;
+- missing Legendarium items are skipped safely.
+
+Twenty ability archetypes are implemented: holy/fire/frost novas, lightning, ground slam,
+whirlwind, dash, shield, heal, fear, rally, arrow rain, stealth, lifesteal, poison,
+stone skin, beast call, arcane burst, greed and the Silmaril's Light of the Trees.
+
+### The One Ring
+
+`ardalegacy:one_ring`, not craftable, given by an admin.
+
+| Wearer | Mode | Highlights |
+|---|---|---|
+| Dark Lord | `DARK_LORD` | Strength III, Resistance II, Regeneration, Fire Resistance, Speed II, +6 attack, fear aura, domination, Nazgûl link, wrath |
+| Nazgûl | `WRAITH` | invisibility, Speed II, Resistance I, Night Vision, Water Breathing, daytime Weakness, Terror |
+| Istari | `ISTARI` | invisibility, Speed I, Regeneration I, +2 attack, ally regeneration, Hide |
+| Everyone else | `STEALTH` | invisibility, Speed II, enhanced hearing |
+
+Corruption rises while the Ring is active and fades while it is inactive. At 10 stacks the
+Ring cannot be removed normally; only death or an admin cleanse frees the bearer. The Dark
+Lord is immune to corruption and instead gains a low-health wrath burst.
+
+Normal right-click toggles the Ring. Shift+right-click uses the role ability; a Dark Lord
+shift-right-clicks a mob to dominate it.
+
+### Middle-earth map
+
+The server kit installs **Middle Earth** by Cullingtron (CurseForge `modded-middle-earth`,
+file `5987609`): a 1.19.2 WorldPainter world of **8192 × 7680** blocks, spawn
+**2150 / 54 / 2452**. On first start Forge 1.20.1 upgrades it automatically.
+
+The archive is not committed to git. Credits and the exact source are in
+`server/MAP_CREDITS.txt`. The unrelated 9Minecraft "Middle Earth Map" contains only Rohan
+and must not be used as the server world.
+
+## Client install
+
+1. Create a Forge 1.20.1 profile.
+2. Put `ardalegacy-2.0.0.jar` and the Legendarium jar into `mods/`.
+3. Optionally add Curios.
+4. Launch and create/join a world.
+
+Controls:
+
+- **R** — racial or special-role active ability (rebindable).
 - **Right-click with the One Ring** — toggle ring mode.
-- **Shift + right-click a mob with the One Ring** — dominate it (Maia only, ring active, max 5).
-- `/race` — open race selection.
-- `/race choose <race>` — choose/change race (5-minute cooldown after the first choice).
-- `/race set <targets> <race>` — admin: set race without cooldown.
-- `/race reset <targets>` — admin: clear race.
-- `/race info [target]` — print race/ring state.
-- `/arda info` — print your race, ring state and ability cooldown.
-- `/arda release` — release all dominated servants.
-- `/arda selftest <player>` — admin debug: runs the server-side integration self-test.
+- **Shift + right-click with the One Ring** — role ability; on a mob as Dark Lord — dominate.
+- `/race` — race selection.
+- `/kingdom` — kingdom screen.
 
-## Ring modes
+## Server quick start
 
-- **Maia**: Strength III, Resistance II, Regeneration I, Fire Resistance, Speed II, +6 attack damage,
-  a fear aura, and domination.
-- **All other races**: Invisibility, Speed II, and enhanced hearing (nearby creatures glow and ping).
+```bash
+# 1. Download Middle Earth.zip from the CurseForge link in server/MAP_CREDITS.txt
+#    and place it at the default path, or set MAP_ZIP.
+export MAP_ZIP=/path/to/Middle\ Earth.zip
 
-## Races
+# 2. Install Forge, build the mod, copy mods and the map.
+./tools/setup_server.sh
 
-Maia, Human, Elf, Dwarf, Hobbit, Orc, Uruk-hai, Goblin, Snaga, Beorning, Half-elf, Troll.
-See `docs/superpowers/specs/2026-11-21-arda-legacy-design.md` for the exact passives and actives.
+# 3. Read https://aka.ms/MinecraftEULA and set eula=true in server/eula.txt.
+#    start.sh refuses to launch until you do.
+
+# 4. Start.
+cd server
+./start.sh
+```
+
+`setup_server.sh` writes Aikar/G1GC JVM flags into `server/user_jvm_args.txt`, installs
+Forge 1.20.1-47.3.19, builds the mod, copies the jar, looks for Legendarium in
+`~/Загрузки`, and calls `install_map.sh` when `server/world` is absent.
+
+Backups:
+
+```bash
+./tools/backup.sh
+```
+
+For a fully consistent world snapshot, stop the server first (or run `save-off` / `save-all`
+in the console). The first server start may take several minutes while the 1.19.2 world is
+upgraded.
+
+`server/start.sh` requires Java 17. If `java -version` is not 17, point `JAVA_HOME` at a
+Java 17 JDK (or put its `bin` directory first in `PATH`) before starting the server.
+
+## Admin commands
+
+```
+/arda role set <targets> <nazgul|dark_lord|istari>
+/arda role clear <targets>
+/arda role list
+
+/kingdom admin set <player> <kingdom> [rank]
+/kingdom admin king <kingdom> <player>
+/kingdom admin unking <kingdom>
+/kingdom admin info <kingdom>
+
+/arda ring give <targets>
+/arda ring restore <targets>
+/arda ring cleanse <targets>
+/arda ring call          # Dark Lord only
+/arda selftest <player>
+```
+
+Artifacts are normal Legendarium items; give them with vanilla:
+
+```
+/give <player> legendarium:silmaril
+/give <player> legendarium:weapon_narsil
+```
+
+The full item/ability table is in `docs/PLAN_2.0.md`.
 
 ## Configuration
 
-- Client: `config/ardalegacy-client.toml` (HUD position/scale, ring status).
-- Server: `config/ardalegacy-server.toml` (or `<world>/serverconfig/ardalegacy-server.toml`):
-  race cooldown, ring multiplier, domination limits, PvP flags, hearing radius, artifact settings,
-  Troll/Bear size, sunlight weakness.
+- Client: `config/ardalegacy-client.toml` — HUD position/scale, ring status.
+- Server: `config/ardalegacy-server.toml` or `<world>/serverconfig/ardalegacy-server.toml` —
+  race cooldown, ring multiplier, domination limits, PvP, hearing radius, artifact
+  multipliers, Troll/Bear size, sunlight weakness, ring drop permission.
 
 ## Build and test
 
@@ -66,23 +200,26 @@ See `docs/superpowers/specs/2026-11-21-arda-legacy-design.md` for the exact pass
 ./gradlew test --no-daemon
 ```
 
-The integration test used a dedicated Forge 1.20.1 server with an offline test client:
+The jar is written to `build/libs/ardalegacy-2.0.0.jar`. Tests cover race definitions,
+NBT persistence, role/kingdom limits, packet codecs, artifact JSON completeness, ring
+modes and RU/EN language-key parity.
 
-```text
-arda selftest Offline
-Arda selftest: PASS — maia=true human=true elf=true dwarf=true hobbit=true orc=true uruk=true
-goblin=true snaga=true beorning=true half_elf=true troll=true | maia; ring=true, strength=true;
-dominated=true, servant=true; released=true, ringOff=true; stealth=true, invis=true, speed=true,
-hearing=true; raceChangeRingOff=true;
-```
+## Known limitations
 
-The client-side screen/HUD could not be automated in this environment: HeadlessMc's control bridge
-requires `hmc-specifics` 3.0.1, which has no Forge 1.20.1 build. The client loaded the mod and joined
-the test server without Arda Legacy errors; the visual screen/HUD should be checked manually.
+- No cities, NPCs, quests, sieges or region capture yet.
+- No built-in capital coordinates or `/arda map` commands; use `/tp` and `/setworldspawn`.
+- The map has terrain but no structures, and some original modpack decoration is absent.
+- The map references two Terralith biomes. Without Terralith 1.20.1 those sections load
+  with the default biome and log a recoverable warning; terrain itself is unaffected.
+- Artifact uniqueness (one Silmaril, one Arkenstone) is an admin rule, not code-enforced.
+- The Ring cannot be dropped with Q, but container storage is not blocked.
+- HUD does not yet show ring corruption or the ring mode.
+- Client screens and HUD were compiled and unit-tested, but not visually automated.
 
-## Licensing / assets
+## Licensing
 
-- No assets or code are copied from Legendarium or Middle-earth. Legendarium is referenced only later
-  by registry IDs; install it yourself.
-- All textures are generated by `tools/generate_textures.py`.
-- Mod code license: All Rights Reserved unless changed by the author.
+- Mod code: All Rights Reserved unless changed by the author.
+- Legendarium is a separate mod and is not redistributed here.
+- The map belongs to Cullingtron; see `server/MAP_CREDITS.txt` before public use.
+- Tolkien names and lore belong to their respective rights holders. This is a non-commercial
+  fan project with no official affiliation.

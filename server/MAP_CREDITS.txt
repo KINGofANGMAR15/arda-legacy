@@ -1,0 +1,28 @@
+Middle-earth map credits
+=======================
+
+World: "Middle Earth" / "Middle Earth Without Modpack"
+Author: Cullingtron
+Source: https://www.curseforge.com/minecraft/worlds/modded-middle-earth
+File:   Middle Earth.zip (CurseForge file id 5987609), version 1.19.2
+Size:   237,718,053 bytes
+Spawn:  x=2150, y=54, z=2452
+World:  8192 x 7680 blocks (240 region files, x=-1..14, z=1..15)
+
+The archive was made with WorldPainter. It contains terrain but no structures.
+The author notes that the original modpack is needed for some decorative
+blocks. Arda Legacy uses the terrain; decoration from absent mods is not
+reproduced after the 1.19.2 -> 1.20.1 upgrade.
+
+The world was generated with Terralith and references the biomes
+terralith:forested_highlands and terralith:highlands. Without Terralith the
+server logs a recoverable "unknown biome" warning for those sections and uses
+the default biome; terrain blocks are preserved. Adding Terralith 1.20.1 is
+optional if you want the original biome colors and spawn behaviour.
+
+The world is NOT committed to this repository. It is installed locally into
+server/world by tools/install_map.sh. Check the CurseForge page and contact the
+author before redistributing the world or operating a public server with it.
+
+Do not use the unrelated "Middle-Earth-Map.zip" from 9Minecraft: that archive
+contains only the Rohan region by Divici, not the full Middle-earth map.

@@ -6,3 +6,27 @@ logs/
 .idea/
 .vscode/
 libs/*.jar
+
+# Local server runtime and the large third-party map
+server/world/
+server/backups/
+server/libraries/
+server/logs/
+server/crash-reports/
+server/.map-extract/
+server/run.sh
+server/run.bat
+server/user_jvm_args.txt
+server/user_jvm_args.txt.default
+server/forge-*-installer.jar
+server/forge-*-installer.jar.log
+server/forge-*-server.jar
+server/config/fml.toml
+server/defaultconfigs/
+server/banned-ips.json
+server/banned-players.json
+server/ops.json
+server/usercache.json
+server/whitelist.json
+server/mods/*.jar
+!server/mods/README.md

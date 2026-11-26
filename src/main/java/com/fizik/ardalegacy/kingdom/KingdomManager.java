@@ -307,8 +307,13 @@ public final class KingdomManager {
     public static boolean setHome(ServerPlayer player) {
         KingdomData data = KingdomData.get(player.server);
         Kingdom kingdom = data.kingdom(player.getUUID());
-        if (kingdom == null) {
+        KingdomRank rank = data.rank(player.getUUID());
+        if (kingdom == null || rank == null) {
             fail(player, "command.ardalegacy.kingdom.not_member");
+            return false;
+        }
+        if (!rank.canInvite()) {
+            fail(player, "command.ardalegacy.kingdom.no_permission");
             return false;
         }
         data.setHome(kingdom, player.level().dimension().location(), player.blockPosition());

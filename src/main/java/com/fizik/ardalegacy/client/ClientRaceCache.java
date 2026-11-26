@@ -4,6 +4,7 @@ import com.fizik.ardalegacy.kingdom.Kingdom;
 import com.fizik.ardalegacy.kingdom.KingdomRank;
 import com.fizik.ardalegacy.network.S2CKingdomSync;
 import com.fizik.ardalegacy.race.Race;
+import com.fizik.ardalegacy.race.RingMode;
 import com.fizik.ardalegacy.role.SpecialRole;
 
 import java.util.List;
@@ -20,6 +21,8 @@ public final class ClientRaceCache {
     private static volatile List<S2CKingdomSync.Summary> kingdomSummaries = List.of();
     private static volatile boolean chosen;
     private static volatile boolean ringActive;
+    private static volatile RingMode ringMode;
+    private static volatile int ringCorruption;
     private static volatile int cooldownTicks;
     private static volatile int bearFormTicks;
 
@@ -27,10 +30,13 @@ public final class ClientRaceCache {
     }
 
     public static void update(String raceId, boolean chosen, boolean ringActive,
+                              String ringModeId, int ringCorruption,
                               long readyAt, long bearFormUntil, long serverGameTime) {
         race = Race.byId(raceId);
         ClientRaceCache.chosen = chosen;
         ClientRaceCache.ringActive = ringActive;
+        ringMode = RingMode.byId(ringModeId);
+        ClientRaceCache.ringCorruption = Math.max(0, Math.min(10, ringCorruption));
         cooldownTicks = (int) Math.max(0, readyAt - serverGameTime);
         bearFormTicks = (int) Math.max(0, bearFormUntil - serverGameTime);
     }
@@ -68,6 +74,14 @@ public final class ClientRaceCache {
 
     public static boolean ringActive() {
         return ringActive;
+    }
+
+    public static RingMode ringMode() {
+        return ringMode;
+    }
+
+    public static int ringCorruption() {
+        return ringCorruption;
     }
 
     public static int cooldownTicks() {
