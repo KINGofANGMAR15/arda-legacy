@@ -2,6 +2,9 @@ package com.fizik.ardalegacy.race;
 
 import com.fizik.ardalegacy.config.ArdaConfig;
 import com.fizik.ardalegacy.dominion.Targeting;
+import com.fizik.ardalegacy.role.SpecialRole;
+import com.fizik.ardalegacy.role.SpecialRoleAbility;
+import com.fizik.ardalegacy.role.SpecialRoleManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,6 +37,17 @@ public final class RaceAbilities {
         }
         if (!canUse(data, now)) {
             return false;
+        }
+        SpecialRole role = data.getSpecialRole();
+        SpecialRoleAbility roleAbility = role == null ? null : role.ability();
+        if (roleAbility != null) {
+            if (!SpecialRoleManager.useAbility(player, roleAbility)) {
+                return false;
+            }
+            data.setRaceAbilityReadyAt(now + roleAbility.cooldownTicks());
+            player.displayClientMessage(Component.translatable(roleAbility.translationKey()), true);
+            RaceManager.sync(player);
+            return true;
         }
         RaceAbility ability = RaceDefinitions.get(data.getRace()).activeAbility();
         boolean applied = switch (ability) {

@@ -10,6 +10,9 @@ import com.fizik.ardalegacy.race.RaceCapability;
 import com.fizik.ardalegacy.race.RaceData;
 import com.fizik.ardalegacy.race.RaceManager;
 import com.fizik.ardalegacy.race.RingManager;
+import com.fizik.ardalegacy.role.SpecialRole;
+import com.fizik.ardalegacy.role.SpecialRoleData;
+import com.fizik.ardalegacy.role.SpecialRoleManager;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -38,6 +41,13 @@ public final class ArdaCommands {
             (context, builder) -> {
                 for (Race race : Race.values()) {
                     builder.suggest(race.id());
+                }
+                return builder.buildFuture();
+            };
+    private static final SuggestionProvider<CommandSourceStack> ROLE_SUGGESTIONS =
+            (context, builder) -> {
+                for (SpecialRole role : SpecialRole.values()) {
+                    builder.suggest(role.id());
                 }
                 return builder.buildFuture();
             };
@@ -76,6 +86,20 @@ public final class ArdaCommands {
         dispatcher.register(Commands.literal("arda")
                 .then(Commands.literal("info").executes(ArdaCommands::ardaInfo))
                 .then(Commands.literal("release").executes(ArdaCommands::releaseServants))
+                .then(Commands.literal("role")
+                        .then(Commands.literal("set")
+                                .requires(source -> source.hasPermission(3))
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .then(Commands.argument("role", StringArgumentType.word())
+                                                .suggests(ROLE_SUGGESTIONS)
+                                                .executes(ArdaCommands::setRole))))
+                        .then(Commands.literal("clear")
+                                .requires(source -> source.hasPermission(3))
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(ArdaCommands::clearRole)))
+                        .then(Commands.literal("list")
+                                .requires(source -> source.hasPermission(2))
+                                .executes(ArdaCommands::listRoles)))
                 .then(Commands.literal("selftest")
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.argument("target", EntityArgument.player())
@@ -178,6 +202,84 @@ public final class ArdaCommands {
         DominionManager.releaseAll(player);
         context.getSource().sendSuccess(
                 () -> Component.translatable("command.ardalegacy.domination.released"), false);
+        return 1;
+    }
+
+    private static int setRole(CommandContext<CommandSourceStack> context) {
+        Collection<ServerPlayer> targets;
+        try {
+            targets = EntityArgument.getPlayers(context, "targets");
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.player_only"));
+            return 0;
+        }
+        SpecialRole role = SpecialRole.byId(StringArgumentType.getString(context, "role"));
+        if (role == null) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.role.invalid"));
+            return 0;
+        }
+        Component roleName = Component.translatable(role.translationKey());
+        int assigned = 0;
+        for (ServerPlayer target : targets) {
+            SpecialRoleManager.AssignmentResult result = SpecialRoleManager.assign(target, role);
+            switch (result) {
+                case OK -> {
+                    assigned++;
+                    target.displayClientMessage(Component.translatable(
+                            "command.ardalegacy.role.granted", roleName), false);
+                }
+                case SAME_ROLE -> context.getSource().sendSuccess(
+                        () -> Component.translatable("command.ardalegacy.role.same",
+                                target.getDisplayName(), roleName), false);
+                case FULL -> context.getSource().sendFailure(Component.translatable(
+                        "command.ardalegacy.role.full", roleName,
+                        SpecialRoleManager.count(target, role), role.limit()));
+                case NO_RACE -> context.getSource().sendFailure(Component.translatable(
+                        "command.ardalegacy.role.no_race", target.getDisplayName(), roleName));
+                case INCOMPATIBLE_RACE -> context.getSource().sendFailure(Component.translatable(
+                        "command.ardalegacy.role.incompatible", target.getDisplayName(), roleName));
+            }
+        }
+        if (assigned == 0) {
+            return 0;
+        }
+        int total = assigned;
+        context.getSource().sendSuccess(
+                () -> Component.translatable("command.ardalegacy.role.set", roleName, total), true);
+        return total;
+    }
+
+    private static int clearRole(CommandContext<CommandSourceStack> context) {
+        Collection<ServerPlayer> targets;
+        try {
+            targets = EntityArgument.getPlayers(context, "targets");
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.player_only"));
+            return 0;
+        }
+        int cleared = 0;
+        for (ServerPlayer target : targets) {
+            if (SpecialRoleManager.clear(target)) {
+                cleared++;
+            }
+            target.displayClientMessage(Component.translatable(
+                    "command.ardalegacy.role.revoked"), false);
+        }
+        int total = cleared;
+        context.getSource().sendSuccess(
+                () -> Component.translatable("command.ardalegacy.role.cleared", total), true);
+        return cleared;
+    }
+
+    private static int listRoles(CommandContext<CommandSourceStack> context) {
+        context.getSource().sendSuccess(
+                () -> Component.translatable("command.ardalegacy.role.list.header"), false);
+        for (SpecialRole role : SpecialRole.values()) {
+            int used = SpecialRoleData.get(context.getSource().getServer()).count(role);
+            context.getSource().sendSuccess(() -> Component.translatable(
+                    "command.ardalegacy.role.list.line",
+                    Component.translatable(role.translationKey()), used, role.limit()), false);
+        }
         return 1;
     }
 
@@ -329,11 +431,14 @@ public final class ArdaCommands {
         }
         RaceData data = RaceCapability.get(player);
         String race = data == null || data.getRace() == null ? "none" : data.getRace().id();
+        String role = data == null || data.getSpecialRole() == null
+                ? "none" : data.getSpecialRole().id();
         boolean ring = data != null && data.isRingActive();
         long remaining = data == null ? 0
                 : Math.max(0, data.getRaceAbilityReadyAt() - player.serverLevel().getGameTime());
         context.getSource().sendSuccess(
-                () -> Component.translatable("command.ardalegacy.arda.info", race, ring, remaining), false);
+                () -> Component.translatable("command.ardalegacy.arda.info",
+                        race, role, ring, remaining), false);
         return 1;
     }
 }

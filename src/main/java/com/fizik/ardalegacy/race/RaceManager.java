@@ -2,10 +2,12 @@ package com.fizik.ardalegacy.race;
 
 import com.fizik.ardalegacy.config.ArdaConfig;
 import com.fizik.ardalegacy.dominion.DominionManager;
+import com.fizik.ardalegacy.kingdom.KingdomManager;
 import com.fizik.ardalegacy.network.ArdaNetwork;
 import com.fizik.ardalegacy.network.S2COpenRaceScreen;
 import com.fizik.ardalegacy.network.S2CPlayerRaceSync;
 import com.fizik.ardalegacy.network.S2CRaceSync;
+import com.fizik.ardalegacy.role.SpecialRoleManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -43,7 +45,7 @@ public final class RaceManager {
         }
         Race race = Race.byId(raceId);
         RaceData data = RaceCapability.get(player);
-        if (race == null || data == null) {
+        if (race == null || !race.selectable() || data == null) {
             return false;
         }
         long gameTime = player.serverLevel().getGameTime();
@@ -88,6 +90,7 @@ public final class RaceManager {
         if (data.isRingActive()) {
             RingManager.deactivate(player);
         }
+        SpecialRoleManager.clear(player);
         TimedAttributes.clear(player);
         removeAttributes(player);
         data.setRace(null);
@@ -109,8 +112,8 @@ public final class RaceManager {
         if (data == null) {
             return;
         }
-        if (data.getRace() != null) {
-            applyAttributes(player);
+        SpecialRoleManager.restore(player);
+        if (data.getRace() != null) {            applyAttributes(player);
             tick(player);
             player.refreshDimensions();
         }
@@ -143,6 +146,8 @@ public final class RaceManager {
                 data.getRaceAbilityReadyAt(),
                 data.getBearFormUntil(),
                 player.serverLevel().getGameTime()));
+        SpecialRoleManager.sync(player);
+        KingdomManager.sync(player);
     }
 
     public static void openScreen(ServerPlayer player) {
@@ -211,6 +216,8 @@ public final class RaceManager {
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
         }
         TimedAttributes.tick(player);
+        SpecialRoleManager.tick(player);
+        KingdomManager.tick(player);
         if (data.isRingActive() && player.tickCount % 20 == 0) {
             RingManager.tick(player);
         }
@@ -240,6 +247,8 @@ public final class RaceManager {
                 definition.luckBonus(), AttributeModifier.Operation.ADDITION);
         add(player, Attributes.KNOCKBACK_RESISTANCE, race, "knockback_resistance",
                 definition.knockbackResistanceBonus(), AttributeModifier.Operation.ADDITION);
+        SpecialRoleManager.applyAttributes(player);
+        KingdomManager.applyAttributes(player);
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
         } else if (shouldTopUpHealth(player.getHealth(), player.getMaxHealth(),
@@ -257,6 +266,8 @@ public final class RaceManager {
         for (Race race : Race.values()) {
             removeModifiersFor(player, race);
         }
+        SpecialRoleManager.removeAttributes(player);
+        KingdomManager.removeAttributes(player);
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
         }

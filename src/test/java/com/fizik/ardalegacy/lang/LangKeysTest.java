@@ -2,6 +2,10 @@ package com.fizik.ardalegacy.lang;
 
 import com.fizik.ardalegacy.race.Race;
 import com.fizik.ardalegacy.race.RaceAbility;
+import com.fizik.ardalegacy.kingdom.Kingdom;
+import com.fizik.ardalegacy.kingdom.KingdomRank;
+import com.fizik.ardalegacy.role.SpecialRole;
+import com.fizik.ardalegacy.role.SpecialRoleAbility;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
@@ -31,6 +35,21 @@ class LangKeysTest {
         }
         for (RaceAbility ability : RaceAbility.values())
             assertTrue(en.contains(ability.translationKey()), ability.translationKey());
+        for (SpecialRole role : SpecialRole.values()) {
+            assertTrue(en.contains(role.translationKey()), role.translationKey());
+            assertTrue(en.contains(role.descriptionKey()), role.descriptionKey());
+        }
+        for (SpecialRoleAbility ability : SpecialRoleAbility.values())
+            assertTrue(en.contains(ability.translationKey()), ability.translationKey());
+        for (Kingdom kingdom : Kingdom.values()) {
+            assertTrue(en.contains(kingdom.translationKey()), kingdom.translationKey());
+            assertTrue(en.contains(kingdom.translationKey() + ".desc"));
+        }
+        for (KingdomRank rank : KingdomRank.values())
+            assertTrue(en.contains(rank.translationKey()), rank.translationKey());
+        assertTrue(en.contains("screen.ardalegacy.kingdom.title"));
+        assertTrue(en.contains("screen.ardalegacy.kingdom.join"));
+        assertTrue(en.contains("chat.ardalegacy.kingdom"));
         assertTrue(en.contains("item.ardalegacy.one_ring"));
         assertTrue(en.contains("item.ardalegacy.race_codex"));
         assertTrue(en.contains("itemGroup.ardalegacy"));

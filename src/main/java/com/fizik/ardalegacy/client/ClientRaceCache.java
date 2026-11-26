@@ -1,9 +1,23 @@
 package com.fizik.ardalegacy.client;
 
+import com.fizik.ardalegacy.kingdom.Kingdom;
+import com.fizik.ardalegacy.kingdom.KingdomRank;
+import com.fizik.ardalegacy.network.S2CKingdomSync;
 import com.fizik.ardalegacy.race.Race;
+import com.fizik.ardalegacy.role.SpecialRole;
+
+import java.util.List;
 
 public final class ClientRaceCache {
     private static volatile Race race;
+    private static volatile SpecialRole specialRole;
+    private static volatile int nazgulCount;
+    private static volatile int darkLordCount;
+    private static volatile int istariCount;
+    private static volatile Kingdom kingdom;
+    private static volatile KingdomRank kingdomRank;
+    private static volatile int kingdomMemberCount;
+    private static volatile List<S2CKingdomSync.Summary> kingdomSummaries = List.of();
     private static volatile boolean chosen;
     private static volatile boolean ringActive;
     private static volatile int cooldownTicks;
@@ -19,6 +33,20 @@ public final class ClientRaceCache {
         ClientRaceCache.ringActive = ringActive;
         cooldownTicks = (int) Math.max(0, readyAt - serverGameTime);
         bearFormTicks = (int) Math.max(0, bearFormUntil - serverGameTime);
+    }
+
+    public static void updateSpecialRole(String roleId, int nazgul, int darkLord, int istari) {
+        specialRole = SpecialRole.byId(roleId);
+        nazgulCount = Math.max(0, nazgul);
+        darkLordCount = Math.max(0, darkLord);
+        istariCount = Math.max(0, istari);
+    }
+
+    public static void updateKingdom(S2CKingdomSync message) {
+        kingdom = Kingdom.byId(message.kingdomId());
+        kingdomRank = KingdomRank.byId(message.rankId());
+        kingdomMemberCount = Math.max(0, message.memberCount());
+        kingdomSummaries = message.kingdoms() == null ? List.of() : List.copyOf(message.kingdoms());
     }
 
     public static void tick() {
@@ -48,6 +76,58 @@ public final class ClientRaceCache {
 
     public static int bearFormTicks() {
         return bearFormTicks;
+    }
+
+    public static SpecialRole specialRole() {
+        return specialRole;
+    }
+
+    public static int nazgulCount() {
+        return nazgulCount;
+    }
+
+    public static int darkLordCount() {
+        return darkLordCount;
+    }
+
+    public static int istariCount() {
+        return istariCount;
+    }
+
+    public static int count(SpecialRole role) {
+        return switch (role) {
+            case NAZGUL -> nazgulCount;
+            case DARK_LORD -> darkLordCount;
+            case ISTARI -> istariCount;
+        };
+    }
+
+    public static Kingdom kingdom() {
+        return kingdom;
+    }
+
+    public static KingdomRank kingdomRank() {
+        return kingdomRank;
+    }
+
+    public static int kingdomMemberCount() {
+        return kingdomMemberCount;
+    }
+
+    public static List<S2CKingdomSync.Summary> kingdomSummaries() {
+        return kingdomSummaries;
+    }
+
+    public static S2CKingdomSync.Summary kingdomSummary(Kingdom candidate) {
+        if (candidate == null) {
+            return null;
+        }
+        for (S2CKingdomSync.Summary summary : kingdomSummaries) {
+            if (candidate.id().equals(summary.id())) {
+                return summary;
+            }
+        }
+        return null;
     }
 
     public static boolean abilityReady() {

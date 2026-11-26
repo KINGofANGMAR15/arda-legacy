@@ -41,4 +41,56 @@ class PacketCodecTest {
         assertEquals(300, decoded.bearFormUntil());
         assertEquals(100, decoded.serverGameTime());
     }
+
+    @Test void specialRoleSyncRoundTrip() {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        S2CSpecialRoleSync.encode(new S2CSpecialRoleSync("nazgul", 4, 1, 2), buf);
+        S2CSpecialRoleSync decoded = S2CSpecialRoleSync.decode(buf);
+        assertEquals("nazgul", decoded.roleId());
+        assertEquals(4, decoded.nazgulCount());
+        assertEquals(1, decoded.darkLordCount());
+        assertEquals(2, decoded.istariCount());
+    }
+
+    @Test void specialRoleSyncNullRoleRoundTrip() {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        S2CSpecialRoleSync.encode(new S2CSpecialRoleSync(null, 9, 1, 3), buf);
+        S2CSpecialRoleSync decoded = S2CSpecialRoleSync.decode(buf);
+        assertNull(decoded.roleId());
+        assertEquals(9, decoded.nazgulCount());
+    }
+
+    @Test void kingdomSyncRoundTrip() {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        S2CKingdomSync msg = new S2CKingdomSync("gondor", "king", 12, java.util.List.of(
+                new S2CKingdomSync.Summary("gondor", 12, true, true),
+                new S2CKingdomSync.Summary("mordor", 7, false, true)));
+        S2CKingdomSync.encode(msg, buf);
+        S2CKingdomSync decoded = S2CKingdomSync.decode(buf);
+        assertEquals("gondor", decoded.kingdomId());
+        assertEquals("king", decoded.rankId());
+        assertEquals(12, decoded.memberCount());
+        assertEquals(2, decoded.kingdoms().size());
+        assertEquals("mordor", decoded.kingdoms().get(1).id());
+        assertEquals(7, decoded.kingdoms().get(1).members());
+        assertFalse(decoded.kingdoms().get(1).hasKing());
+        assertTrue(decoded.kingdoms().get(1).atWar());
+    }
+
+    @Test void kingdomSyncNullRoundTrip() {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        S2CKingdomSync.encode(new S2CKingdomSync(null, null, 0, java.util.List.of()), buf);
+        S2CKingdomSync decoded = S2CKingdomSync.decode(buf);
+        assertNull(decoded.kingdomId());
+        assertNull(decoded.rankId());
+        assertTrue(decoded.kingdoms().isEmpty());
+    }
+
+    @Test void kingdomActionRoundTrip() {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        C2SKingdomAction.encode(new C2SKingdomAction("join", "rohan"), buf);
+        C2SKingdomAction decoded = C2SKingdomAction.decode(buf);
+        assertEquals("join", decoded.action());
+        assertEquals("rohan", decoded.target());
+    }
 }

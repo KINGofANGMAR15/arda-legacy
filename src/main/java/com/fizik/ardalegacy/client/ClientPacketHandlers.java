@@ -1,7 +1,9 @@
 package com.fizik.ardalegacy.client;
 
+import com.fizik.ardalegacy.network.S2CKingdomSync;
 import com.fizik.ardalegacy.network.S2CPlayerRaceSync;
 import com.fizik.ardalegacy.network.S2CRaceSync;
+import com.fizik.ardalegacy.network.S2CSpecialRoleSync;
 import com.fizik.ardalegacy.race.Race;
 import com.fizik.ardalegacy.race.RaceCapability;
 import com.fizik.ardalegacy.race.RaceData;
@@ -15,6 +17,11 @@ public final class ClientPacketHandlers {
 
     public static void openRaceScreen() {
         ClientRaceScreenOpener.open();
+    }
+
+    public static void openKingdomScreen() {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.setScreen(new KingdomSelectionScreen());
     }
 
     public static void onRaceSync(S2CRaceSync message) {
@@ -39,8 +46,7 @@ public final class ClientPacketHandlers {
         player.refreshDimensions();
     }
 
-    public static void onPlayerRaceSync(S2CPlayerRaceSync message) {
-        Level level = Minecraft.getInstance().level;
+    public static void onPlayerRaceSync(S2CPlayerRaceSync message) {        Level level = Minecraft.getInstance().level;
         if (level == null) {
             return;
         }
@@ -57,5 +63,14 @@ public final class ClientPacketHandlers {
         long remaining = Math.max(0, message.bearFormUntil() - message.serverGameTime());
         data.setBearFormUntil(remote.level().getGameTime() + remaining);
         remote.refreshDimensions();
+    }
+
+    public static void onSpecialRoleSync(S2CSpecialRoleSync message) {
+        ClientRaceCache.updateSpecialRole(message.roleId(), message.nazgulCount(),
+                message.darkLordCount(), message.istariCount());
+    }
+
+    public static void onKingdomSync(S2CKingdomSync message) {
+        ClientRaceCache.updateKingdom(message);
     }
 }

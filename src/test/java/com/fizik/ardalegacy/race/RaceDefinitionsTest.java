@@ -13,6 +13,15 @@ class RaceDefinitionsTest extends ArdaTestBootstrap {
         assertEquals(12, RaceDefinitions.all().size());
     }
 
+    @Test void onlySixPlayerRacesAreSelectable() {
+        assertEquals(6, Race.selectableRaces().size());
+        for (Race race : Race.values()) {
+            boolean expected = race == Race.HUMAN || race == Race.ELF || race == Race.DWARF
+                    || race == Race.HOBBIT || race == Race.GOBLIN || race == Race.URUK;
+            assertEquals(expected, race.selectable(), "selectable flag for " + race.id());
+        }
+    }
+
     @Test void idsAreUniqueAndResolvable() {
         Set<String> ids = new HashSet<>();
         for (Race race : Race.values()) {

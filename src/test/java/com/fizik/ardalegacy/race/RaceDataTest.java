@@ -1,5 +1,6 @@
 package com.fizik.ardalegacy.race;
 
+import com.fizik.ardalegacy.role.SpecialRole;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
@@ -10,6 +11,7 @@ class RaceDataTest {
         RaceData data = new RaceData();
         data.setRace(Race.ELF);
         data.setChosen(true);
+        data.setSpecialRole(SpecialRole.ISTARI);
         data.setRingActive(true);
         data.setRingMode("stealth");
         data.setLastRaceChange(123);
@@ -24,6 +26,7 @@ class RaceDataTest {
         copy.deserializeNBT(tag);
 
         assertEquals(Race.ELF, copy.getRace());
+        assertEquals(SpecialRole.ISTARI, copy.getSpecialRole());
         assertTrue(copy.isChosen());
         assertTrue(copy.isRingActive());
         assertEquals("stealth", copy.getRingMode());
@@ -48,11 +51,13 @@ class RaceDataTest {
         RaceData old = new RaceData();
         old.setRace(Race.MAIA);
         old.setChosen(true);
+        old.setSpecialRole(SpecialRole.DARK_LORD);
         old.setRingActive(true);
         old.setRaceAbilityReadyAt(99);
         RaceData fresh = new RaceData();
         fresh.copyFrom(old);
         assertEquals(Race.MAIA, fresh.getRace());
+        assertEquals(SpecialRole.DARK_LORD, fresh.getSpecialRole());
         assertTrue(fresh.isChosen());
         assertFalse(fresh.isRingActive());
         assertEquals(99, fresh.getRaceAbilityReadyAt());

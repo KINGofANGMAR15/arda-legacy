@@ -4,11 +4,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.util.INBTSerializable;
 
+import com.fizik.ardalegacy.role.SpecialRole;
+
 import java.util.HashMap;
 import java.util.Map;
 
 public final class RaceData implements INBTSerializable<CompoundTag> {
     private static final String TAG_RACE = "Race";
+    private static final String TAG_SPECIAL_ROLE = "SpecialRole";
     private static final String TAG_CHOSEN = "Chosen";
     private static final String TAG_RING_ACTIVE = "RingActive";
     private static final String TAG_RING_MODE = "RingMode";
@@ -20,6 +23,7 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
     private static final String TAG_ARTIFACT_COOLDOWNS = "ArtifactCooldowns";
 
     private Race race;
+    private SpecialRole specialRole;
     private boolean chosen;
     private boolean ringActive;
     private String ringMode;
@@ -36,6 +40,18 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
 
     public void setRace(Race race) {
         this.race = race;
+    }
+
+    public SpecialRole getSpecialRole() {
+        return specialRole;
+    }
+
+    public void setSpecialRole(SpecialRole specialRole) {
+        this.specialRole = specialRole;
+    }
+
+    public boolean hasSpecialRole() {
+        return specialRole != null;
     }
 
     public boolean isChosen() {
@@ -120,6 +136,7 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
 
     public void copyFrom(RaceData other) {
         this.race = other.race;
+        this.specialRole = other.specialRole;
         this.chosen = other.chosen;
         this.ringMode = other.ringMode;
         this.lastRaceChange = other.lastRaceChange;
@@ -137,6 +154,9 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
         CompoundTag tag = new CompoundTag();
         if (race != null) {
             tag.putString(TAG_RACE, race.id());
+        }
+        if (specialRole != null) {
+            tag.putString(TAG_SPECIAL_ROLE, specialRole.id());
         }
         tag.putBoolean(TAG_CHOSEN, chosen);
         tag.putBoolean(TAG_RING_ACTIVE, ringActive);
@@ -160,6 +180,7 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
     @Override
     public void deserializeNBT(CompoundTag tag) {
         this.race = Race.byId(tag.getString(TAG_RACE));
+        this.specialRole = SpecialRole.byId(tag.getString(TAG_SPECIAL_ROLE));
         this.chosen = tag.getBoolean(TAG_CHOSEN);
         this.ringActive = tag.getBoolean(TAG_RING_ACTIVE);
         this.ringMode = tag.contains(TAG_RING_MODE) ? tag.getString(TAG_RING_MODE) : null;
