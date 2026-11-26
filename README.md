@@ -249,6 +249,12 @@ completeness, ring modes and RU/EN language-key parity.
 - The Ring cannot be dropped with Q, but container storage is not blocked.
 - Client screens and HUD were compiled and unit-tested, but not visually automated.
 
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the
+development setup and the content areas that need help: iconic landmarks, quests,
+structures, balance, UI and translations.
+
 ## Licensing
 
 - Mod code: All Rights Reserved unless changed by the author.
