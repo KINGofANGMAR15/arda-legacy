@@ -80,6 +80,12 @@ public final class KingdomCommands {
                                         .executes(context -> war(context, false)))))
                 .then(Commands.literal("sethome").executes(KingdomCommands::setHome))
                 .then(Commands.literal("home").executes(KingdomCommands::home))
+                .then(Commands.literal("capital").executes(KingdomCommands::capital))
+                .then(Commands.literal("siege")
+                        .then(Commands.literal("start")
+                                .then(Commands.argument("kingdom", StringArgumentType.word())
+                                        .suggests(KINGDOM_SUGGESTIONS)
+                                        .executes(KingdomCommands::siegeStart))))
                 .then(Commands.literal("info").executes(KingdomCommands::info))
                 .then(Commands.literal("who").executes(KingdomCommands::who))
                 .then(Commands.literal("chat")
@@ -214,6 +220,17 @@ public final class KingdomCommands {
                 ? KingdomManager.declareWar(player, kingdom)
                 : KingdomManager.makePeace(player, kingdom);
         return result ? 1 : 0;
+    }
+
+    private static int capital(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        return KingdomManager.teleportCapital(player) ? 1 : 0;
+    }
+
+    private static int siegeStart(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        Kingdom target = Kingdom.byId(StringArgumentType.getString(context, "kingdom"));
+        return KingdomManager.startSiege(player, target) ? 1 : 0;
     }
 
     private static int setHome(CommandContext<CommandSourceStack> context) {

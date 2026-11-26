@@ -1,5 +1,7 @@
 package com.fizik.ardalegacy.kingdom;
 
+import com.fizik.ardalegacy.city.Capital;
+import com.fizik.ardalegacy.config.ArdaConfig;
 import com.fizik.ardalegacy.network.ArdaNetwork;
 import com.fizik.ardalegacy.network.S2CKingdomSync;
 import com.fizik.ardalegacy.network.S2COpenKingdomScreen;
@@ -36,6 +38,7 @@ public final class KingdomManager {
     private static final long INVITE_LIFETIME_TICKS = 5L * 60L * 20L;
     private static final Map<UUID, Long> HOME_READY = new HashMap<>();
     private static final Map<String, Long> WAR_READY = new HashMap<>();
+    private static long lastSiegeTick = -1L;
     private static final String[] ATTRIBUTE_KEYS = {
             "attack_damage", "movement_speed", "armor", "luck"
     };
@@ -58,6 +61,12 @@ public final class KingdomManager {
             case "leave" -> leave(player);
             case "accept" -> accept(player);
             case "home" -> teleportHome(player);
+            case "capital" -> teleportCapital(player);
+            case "siege_start" -> {
+                if (kingdom != null) {
+                    startSiege(player, kingdom);
+                }
+            }
             case "sethome" -> setHome(player);
             case "war_declare" -> {
                 if (kingdom != null) {
@@ -442,6 +451,7 @@ public final class KingdomManager {
     }
 
     public static void tick(ServerPlayer player) {
+        tickSieges(player.server);
         KingdomData data = KingdomData.get(player.server);
         Kingdom kingdom = data.kingdom(player.getUUID());
         KingdomRank rank = data.rank(player.getUUID());
@@ -454,6 +464,106 @@ public final class KingdomManager {
             case ISENGARD, EREBOR, MORIA, BLUE_MOUNTAINS -> effect(player, MobEffects.DIG_SPEED);
             case MORDOR -> effect(player, MobEffects.DAMAGE_RESISTANCE);
             default -> {
+            }
+        }
+    }
+
+    public static boolean teleportCapital(ServerPlayer player) {
+        KingdomData data = KingdomData.get(player.server);
+        Kingdom kingdom = data.kingdom(player.getUUID());
+        if (kingdom == null) {
+            fail(player, "command.ardalegacy.kingdom.no_kingdom");
+            return false;
+        }
+        Capital capital = Capital.of(kingdom);
+        BlockPos pos = com.fizik.ardalegacy.city.CityManager.arrival(player.server, capital);
+        ServerLevel overworld = player.server.getLevel(net.minecraft.world.level.Level.OVERWORLD);
+        if (overworld == null) {
+            return false;
+        }
+        player.teleportTo(overworld, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D,
+                180.0F, 0.0F);
+        player.sendSystemMessage(Component.translatable("command.ardalegacy.kingdom.capital",
+                Component.translatable(kingdom.translationKey())));
+        return true;
+    }
+
+    public static boolean startSiege(ServerPlayer player, Kingdom capitalKingdom) {
+        if (!ArdaConfig.siegesEnabled()) {
+            fail(player, "command.ardalegacy.kingdom.siege_disabled");
+            return false;
+        }
+        KingdomData data = KingdomData.get(player.server);
+        Kingdom own = data.kingdom(player.getUUID());
+        if (own == null || data.rank(player.getUUID()) != KingdomRank.KING) {
+            fail(player, "command.ardalegacy.kingdom.king_only");
+            return false;
+        }
+        if (capitalKingdom == null || capitalKingdom == Kingdom.NEUTRAL || capitalKingdom == own) {
+            fail(player, "command.ardalegacy.kingdom.invalid");
+            return false;
+        }
+        Kingdom owner = data.owner(capitalKingdom);
+        if (owner == own) {
+            fail(player, "command.ardalegacy.kingdom.siege_own");
+            return false;
+        }
+        if (!data.atWar(own, owner)) {
+            fail(player, "command.ardalegacy.kingdom.siege_war");
+            return false;
+        }
+        if (data.siege(capitalKingdom) != null) {
+            fail(player, "command.ardalegacy.kingdom.siege_active");
+            return false;
+        }
+        data.startSiege(capitalKingdom, own, player.serverLevel().getGameTime());
+        broadcast(player.server, Component.translatable("kingdom.ardalegacy.siege.started",
+                Component.translatable(capitalKingdom.translationKey()),
+                Component.translatable(own.translationKey())));
+        return true;
+    }
+
+    private static void tickSieges(MinecraftServer server) {
+        if (!ArdaConfig.siegesEnabled() || server.getTickCount() % 20 != 0
+                || lastSiegeTick == server.getTickCount()) {
+            return;
+        }
+        lastSiegeTick = server.getTickCount();
+        KingdomData data = KingdomData.get(server);
+        if (data.sieges().isEmpty()) {
+            return;
+        }
+        for (Capital capital : Capital.all()) {
+            KingdomData.Siege siege = data.siege(capital.kingdom());
+            if (siege == null) {
+                continue;
+            }
+            Kingdom owner = data.owner(capital.kingdom());
+            int attackers = 0;
+            int defenders = 0;
+            for (ServerPlayer online : server.getPlayerList().getPlayers()) {
+                if (Math.abs(online.getBlockX() - capital.x()) > capital.radius()
+                        || Math.abs(online.getBlockZ() - capital.z()) > capital.radius()) {
+                    continue;
+                }
+                Kingdom member = data.kingdom(online.getUUID());
+                if (member == siege.attacker()) {
+                    attackers++;
+                } else if (member == owner) {
+                    defenders++;
+                }
+            }
+            int delta = attackers - defenders * 2;
+            int progress = siege.progress() + delta;
+            if (progress >= 100) {
+                data.setOwner(capital.kingdom(), siege.attacker());
+                data.clearSiege(capital.kingdom());
+                broadcast(server, Component.translatable("kingdom.ardalegacy.siege.captured",
+                        Component.translatable(capital.kingdom().translationKey()),
+                        Component.translatable(siege.attacker().translationKey())));
+                syncAll(server);
+            } else if (delta != 0) {
+                data.updateSiege(capital.kingdom(), progress, server.getTickCount());
             }
         }
     }

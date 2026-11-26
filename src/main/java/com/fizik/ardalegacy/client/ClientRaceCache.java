@@ -25,6 +25,10 @@ public final class ClientRaceCache {
     private static volatile int ringCorruption;
     private static volatile int cooldownTicks;
     private static volatile int bearFormTicks;
+    private static volatile String questId;
+    private static volatile int questProgress;
+    private static volatile int questRequired;
+    private static volatile int questCompleted;
 
     private ClientRaceCache() {
     }
@@ -53,6 +57,13 @@ public final class ClientRaceCache {
         kingdomRank = KingdomRank.byId(message.rankId());
         kingdomMemberCount = Math.max(0, message.memberCount());
         kingdomSummaries = message.kingdoms() == null ? List.of() : List.copyOf(message.kingdoms());
+    }
+
+    public static void updateQuest(String id, int progress, int required, int completed) {
+        questId = id;
+        questProgress = Math.max(0, progress);
+        questRequired = Math.max(0, required);
+        questCompleted = Math.max(0, completed);
     }
 
     public static void tick() {
@@ -146,5 +157,21 @@ public final class ClientRaceCache {
 
     public static boolean abilityReady() {
         return cooldownTicks == 0;
+    }
+
+    public static String questId() {
+        return questId;
+    }
+
+    public static int questProgress() {
+        return questProgress;
+    }
+
+    public static int questRequired() {
+        return questRequired;
+    }
+
+    public static int questCompleted() {
+        return questCompleted;
     }
 }

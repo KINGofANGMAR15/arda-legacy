@@ -45,6 +45,15 @@ public final class ArdaNetwork {
         CHANNEL.registerMessage(nextId++, C2SKingdomAction.class,
                 C2SKingdomAction::encode, C2SKingdomAction::decode, C2SKingdomAction::handle,
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(nextId++, S2CQuestSync.class,
+                S2CQuestSync::encode, S2CQuestSync::decode, S2CQuestSync::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(nextId++, S2COpenDialogue.class,
+                S2COpenDialogue::encode, S2COpenDialogue::decode, S2COpenDialogue::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(nextId++, C2SNpcAction.class,
+                C2SNpcAction::encode, C2SNpcAction::decode, C2SNpcAction::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(nextId++, C2SChooseRace.class,
                 C2SChooseRace::encode, C2SChooseRace::decode, C2SChooseRace::handle,
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));

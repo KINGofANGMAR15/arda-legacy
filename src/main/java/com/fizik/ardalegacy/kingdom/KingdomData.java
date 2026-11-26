@@ -33,12 +33,20 @@ public final class KingdomData extends SavedData {
     private static final String TAG_TIME = "Time";
     private static final String TAG_INVITES = "Invites";
     private static final String TAG_EXPIRES = "Expires";
+    private static final String TAG_OWNERS = "Owners";
+    private static final String TAG_SIEGES = "Sieges";
+    private static final String TAG_OWNER = "Owner";
+    private static final String TAG_ATTACKER = "Attacker";
+    private static final String TAG_PROGRESS = "Progress";
+    private static final String TAG_UPDATED = "Updated";
 
     private final Map<UUID, Membership> members = new HashMap<>();
     private final Set<String> wars = new HashSet<>();
     private final Map<Kingdom, Home> homes = new HashMap<>();
     private final Map<UUID, Long> lastLeave = new HashMap<>();
     private final Map<UUID, Invite> invites = new HashMap<>();
+    private final Map<Kingdom, Kingdom> owners = new HashMap<>();
+    private final Map<Kingdom, Siege> sieges = new HashMap<>();
 
     public record Membership(Kingdom kingdom, KingdomRank rank) {
     }
@@ -47,6 +55,9 @@ public final class KingdomData extends SavedData {
     }
 
     public record Invite(Kingdom kingdom, long expiresAt) {
+    }
+
+    public record Siege(Kingdom attacker, int progress, long updatedAt) {
     }
 
     public static KingdomData create() {
@@ -246,6 +257,54 @@ public final class KingdomData extends SavedData {
         }
     }
 
+    /** Owner of a capital; defaults to the kingdom that built it. */
+    public Kingdom owner(Kingdom capital) {
+        if (capital == null || capital == Kingdom.NEUTRAL) {
+            return null;
+        }
+        return owners.getOrDefault(capital, capital);
+    }
+
+    public void setOwner(Kingdom capital, Kingdom owner) {
+        if (capital == null || capital == Kingdom.NEUTRAL) {
+            return;
+        }
+        owners.put(capital, owner == null || owner == Kingdom.NEUTRAL ? capital : owner);
+        setDirty();
+    }
+
+    public Siege siege(Kingdom capital) {
+        return sieges.get(capital);
+    }
+
+    public Map<Kingdom, Siege> sieges() {
+        return Map.copyOf(sieges);
+    }
+
+    public void startSiege(Kingdom capital, Kingdom attacker, long now) {
+        if (capital == null || attacker == null || capital == attacker
+                || capital == Kingdom.NEUTRAL || attacker == Kingdom.NEUTRAL) {
+            return;
+        }
+        sieges.put(capital, new Siege(attacker, 0, now));
+        setDirty();
+    }
+
+    public void updateSiege(Kingdom capital, int progress, long now) {
+        Siege siege = sieges.get(capital);
+        if (siege == null) {
+            return;
+        }
+        sieges.put(capital, new Siege(siege.attacker(), Math.max(0, Math.min(100, progress)), now));
+        setDirty();
+    }
+
+    public void clearSiege(Kingdom capital) {
+        if (sieges.remove(capital) != null) {
+            setDirty();
+        }
+    }
+
     private static String warKey(Kingdom first, Kingdom second) {
         String a = first.id();
         String b = second.id();
@@ -300,6 +359,26 @@ public final class KingdomData extends SavedData {
             inviteList.add(invite);
         }
         tag.put(TAG_INVITES, inviteList);
+
+        ListTag ownerList = new ListTag();
+        for (Map.Entry<Kingdom, Kingdom> entry : owners.entrySet()) {
+            CompoundTag owner = new CompoundTag();
+            owner.putString(TAG_KINGDOM, entry.getKey().id());
+            owner.putString(TAG_OWNER, entry.getValue().id());
+            ownerList.add(owner);
+        }
+        tag.put(TAG_OWNERS, ownerList);
+
+        ListTag siegeList = new ListTag();
+        for (Map.Entry<Kingdom, Siege> entry : sieges.entrySet()) {
+            CompoundTag siege = new CompoundTag();
+            siege.putString(TAG_KINGDOM, entry.getKey().id());
+            siege.putString(TAG_ATTACKER, entry.getValue().attacker().id());
+            siege.putInt(TAG_PROGRESS, entry.getValue().progress());
+            siege.putLong(TAG_UPDATED, entry.getValue().updatedAt());
+            siegeList.add(siege);
+        }
+        tag.put(TAG_SIEGES, siegeList);
         return tag;
     }
 
@@ -364,6 +443,28 @@ public final class KingdomData extends SavedData {
             if (invite.hasUUID(TAG_PLAYER) && kingdom != null && kingdom != Kingdom.NEUTRAL) {
                 data.invites.put(invite.getUUID(TAG_PLAYER),
                         new Invite(kingdom, invite.getLong(TAG_EXPIRES)));
+            }
+        }
+
+        ListTag ownerList = tag.getList(TAG_OWNERS, Tag.TAG_COMPOUND);
+        for (int i = 0; i < ownerList.size(); i++) {
+            CompoundTag owner = ownerList.getCompound(i);
+            Kingdom capital = Kingdom.byId(owner.getString(TAG_KINGDOM));
+            Kingdom holder = Kingdom.byId(owner.getString(TAG_OWNER));
+            if (capital != null && capital != Kingdom.NEUTRAL && holder != null) {
+                data.owners.put(capital, holder);
+            }
+        }
+
+        ListTag siegeList = tag.getList(TAG_SIEGES, Tag.TAG_COMPOUND);
+        for (int i = 0; i < siegeList.size(); i++) {
+            CompoundTag siege = siegeList.getCompound(i);
+            Kingdom capital = Kingdom.byId(siege.getString(TAG_KINGDOM));
+            Kingdom attacker = Kingdom.byId(siege.getString(TAG_ATTACKER));
+            if (capital != null && attacker != null && capital != attacker) {
+                data.sieges.put(capital, new Siege(attacker,
+                        Math.max(0, Math.min(100, siege.getInt(TAG_PROGRESS))),
+                        siege.getLong(TAG_UPDATED)));
             }
         }
         return data;

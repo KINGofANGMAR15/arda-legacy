@@ -1,6 +1,8 @@
 package com.fizik.ardalegacy.lang;
 
 import com.fizik.ardalegacy.artifact.ArtifactAbility;
+import com.fizik.ardalegacy.city.Capital;
+import com.fizik.ardalegacy.quest.Quest;
 import com.fizik.ardalegacy.race.Race;
 import com.fizik.ardalegacy.race.RaceAbility;
 import com.fizik.ardalegacy.kingdom.Kingdom;
@@ -70,5 +72,32 @@ class LangKeysTest {
         assertTrue(en.contains("key.categories.ardalegacy"));
         assertTrue(en.contains("screen.ardalegacy.race.title"));
         assertTrue(en.contains("hud.ardalegacy.race"));
+        for (Quest quest : Quest.values()) {
+            assertTrue(en.contains(quest.translationKey()), quest.translationKey());
+            assertTrue(en.contains(quest.descriptionKey()), quest.descriptionKey());
+        }
+        for (Capital capital : Capital.all()) {
+            assertTrue(en.contains(capital.translationKey()), capital.translationKey());
+            assertTrue(en.contains("npc.ardalegacy.lore." + capital.kingdom().id()));
+        }
+        for (String role : new String[]{"steward", "captain", "loremaster"}) {
+            assertTrue(en.contains("npc.ardalegacy." + role));
+            assertTrue(en.contains("dialogue.ardalegacy." + role + ".text"));
+        }
+        for (String key : new String[]{
+                "dialogue.ardalegacy.option.quest_start",
+                "dialogue.ardalegacy.option.turnin",
+                "dialogue.ardalegacy.option.lore",
+                "dialogue.ardalegacy.option.close",
+                "quest.ardalegacy.started",
+                "quest.ardalegacy.completed",
+                "territory.ardalegacy.protected",
+                "kingdom.ardalegacy.siege.started",
+                "kingdom.ardalegacy.siege.captured",
+                "hud.ardalegacy.ring.active",
+                "hud.ardalegacy.quest",
+                "command.ardalegacy.city.line"}) {
+            assertTrue(en.contains(key), key);
+        }
     }
 }

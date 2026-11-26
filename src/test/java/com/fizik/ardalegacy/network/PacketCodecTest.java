@@ -97,4 +97,46 @@ class PacketCodecTest {
         assertEquals("join", decoded.action());
         assertEquals("rohan", decoded.target());
     }
+
+    @Test void questSyncRoundTrip() {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        S2CQuestSync.encode(new S2CQuestSync("shire_harvest", 12, 32, 2), buf);
+        S2CQuestSync decoded = S2CQuestSync.decode(buf);
+        assertEquals("shire_harvest", decoded.questId());
+        assertEquals(12, decoded.progress());
+        assertEquals(32, decoded.required());
+        assertEquals(2, decoded.completed());
+    }
+
+    @Test void questSyncNullRoundTrip() {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        S2CQuestSync.encode(new S2CQuestSync(null, 0, 0, 1), buf);
+        S2CQuestSync decoded = S2CQuestSync.decode(buf);
+        assertNull(decoded.questId());
+        assertEquals(1, decoded.completed());
+    }
+
+    @Test void dialogueRoundTrip() {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        S2COpenDialogue msg = new S2COpenDialogue("Steward", "npc.ardalegacy.steward",
+                "dialogue.ardalegacy.steward.text", java.util.List.of(
+                new S2COpenDialogue.Option("dialogue.ardalegacy.option.quest_start",
+                        "quest_start", "shire_harvest"),
+                new S2COpenDialogue.Option("dialogue.ardalegacy.option.close", "close", "")));
+        S2COpenDialogue.encode(msg, buf);
+        S2COpenDialogue decoded = S2COpenDialogue.decode(buf);
+        assertEquals("Steward", decoded.npcName());
+        assertEquals("npc.ardalegacy.steward", decoded.roleKey());
+        assertEquals(2, decoded.options().size());
+        assertEquals("quest_start", decoded.options().get(0).action());
+        assertEquals("shire_harvest", decoded.options().get(0).value());
+    }
+
+    @Test void npcActionRoundTrip() {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        C2SNpcAction.encode(new C2SNpcAction("quest_turnin", "gondor_patrol"), buf);
+        C2SNpcAction decoded = C2SNpcAction.decode(buf);
+        assertEquals("quest_turnin", decoded.action());
+        assertEquals("gondor_patrol", decoded.value());
+    }
 }

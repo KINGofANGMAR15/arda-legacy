@@ -1,6 +1,7 @@
 package com.fizik.ardalegacy.client;
 
 import com.fizik.ardalegacy.network.S2CKingdomSync;
+import com.fizik.ardalegacy.network.S2COpenDialogue;
 import com.fizik.ardalegacy.network.S2CPlayerRaceSync;
 import com.fizik.ardalegacy.network.S2CRaceSync;
 import com.fizik.ardalegacy.network.S2CSpecialRoleSync;
@@ -75,5 +76,14 @@ public final class ClientPacketHandlers {
 
     public static void onKingdomSync(S2CKingdomSync message) {
         ClientRaceCache.updateKingdom(message);
+    }
+
+    public static void onQuestSync(com.fizik.ardalegacy.network.S2CQuestSync message) {
+        ClientRaceCache.updateQuest(message.questId(), message.progress(),
+                message.required(), message.completed());
+    }
+
+    public static void openDialogue(S2COpenDialogue message) {
+        Minecraft.getInstance().setScreen(new DialogueScreen(message));
     }
 }

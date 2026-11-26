@@ -28,6 +28,10 @@ public final class ArdaConfig {
     public static final ForgeConfigSpec.DoubleValue TROLL_SIZE_SCALE;
     public static final ForgeConfigSpec.IntValue BEORNING_BEAR_FORM_SECONDS;
     public static final ForgeConfigSpec.BooleanValue TROLL_SUNLIGHT_WEAKNESS;
+    public static final ForgeConfigSpec.BooleanValue CITY_AUTO_BUILD;
+    public static final ForgeConfigSpec.BooleanValue TERRITORY_PROTECTION;
+    public static final ForgeConfigSpec.BooleanValue SIEGES_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue QUESTS_ENABLED;
 
     public static final ForgeConfigSpec.BooleanValue HUD_ENABLED;
     public static final ForgeConfigSpec.IntValue HUD_X;
@@ -83,6 +87,17 @@ public final class ArdaConfig {
                 .defineInRange("favoredRaceCooldownMultiplier", 0.8D, 0.1D, 10.0D);
         FAVORED_RACE_EFFECT_MULTIPLIER = server.comment("Effect multiplier for favored races")
                 .defineInRange("favoredRaceEffectMultiplier", 1.2D, 0.1D, 10.0D);
+        server.pop();
+
+        server.comment("Cities, territories and quests").push("world");
+        CITY_AUTO_BUILD = server.comment("Build missing capitals automatically when the server starts")
+                .define("cityAutoBuild", true);
+        TERRITORY_PROTECTION = server.comment("Prevent non-members from breaking blocks in a kingdom capital")
+                .define("territoryProtection", true);
+        SIEGES_ENABLED = server.comment("Enable siege capture of enemy capitals")
+                .define("siegesEnabled", true);
+        QUESTS_ENABLED = server.comment("Enable NPC quests")
+                .define("questsEnabled", true);
         server.pop();
 
         server.comment("Race visuals").push("visuals");
@@ -196,6 +211,22 @@ public final class ArdaConfig {
 
     public static boolean trollSunlightWeakness() {
         return TROLL_SUNLIGHT_WEAKNESS.get();
+    }
+
+    public static boolean cityAutoBuild() {
+        return CITY_AUTO_BUILD.get();
+    }
+
+    public static boolean territoryProtection() {
+        return TERRITORY_PROTECTION.get();
+    }
+
+    public static boolean siegesEnabled() {
+        return SIEGES_ENABLED.get();
+    }
+
+    public static boolean questsEnabled() {
+        return QUESTS_ENABLED.get();
     }
 
     public static boolean hudEnabled() {

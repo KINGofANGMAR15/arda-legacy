@@ -8,6 +8,7 @@ import com.fizik.ardalegacy.network.ArdaNetwork;
 import com.fizik.ardalegacy.network.S2COpenRaceScreen;
 import com.fizik.ardalegacy.network.S2CPlayerRaceSync;
 import com.fizik.ardalegacy.network.S2CRaceSync;
+import com.fizik.ardalegacy.quest.QuestManager;
 import com.fizik.ardalegacy.role.SpecialRoleManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -156,6 +157,7 @@ public final class RaceManager {
                 player.serverLevel().getGameTime()));
         SpecialRoleManager.sync(player);
         KingdomManager.sync(player);
+        QuestManager.sync(player);
     }
 
     public static void openScreen(ServerPlayer player) {
@@ -202,6 +204,7 @@ public final class RaceManager {
                 OPEN_DELAY.put(player.getUUID(), delay - 1);
             }
         }
+        QuestManager.tick(player);
         RaceData data = RaceCapability.get(player);
         if (data == null || data.getRace() == null) {
             return;

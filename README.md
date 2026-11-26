@@ -4,8 +4,9 @@ LOTR-inspired RPG layer for **Minecraft Forge 1.20.1**: six playable races, admi
 Nazgûl / Dark Lord / Istari roles, 13 kingdoms, 54 Legendarium artifacts, and an expanded
 One Ring with corruption and Nazgûl links.
 
-The mod ships with a server kit and a full Middle-earth world installer. Buildings, cities,
-NPCs and quests are intentionally left for a later stage.
+The mod ships with a server kit and a full Middle-earth world installer. Twelve generated
+kingdom capitals, persistent quest NPCs, per-kingdom quests, capturable territory and simple
+sieges are included.
 
 ## Requirements
 
@@ -62,7 +63,27 @@ Angmar, Mirkwood, Moria, the Blue Mountains, and Neutral.
 - Kingdom chat: `/k <text>` or `/kingdom chat <text>`.
 - Wars, peace, shared home and same-kingdom friendly-fire protection are implemented.
 - Members get kingdom bonuses and passive effects; recruits do not.
-- Territory ownership, sieges and region capture are **not** implemented yet.
+- Each kingdom has a walled capital. Captured capitals change owner and protect their
+  territory from non-members.
+- `/kingdom capital` teleports a member to their own capital; `/kingdom siege start <kingdom>`
+  starts a siege if the kingdom is at war with the current owner.
+
+### Capitals, NPCs and quests
+
+All twelve joinable kingdoms have a programmatically generated capital at a hand-picked
+Middle-earth location: walls, gate towers, a keep, houses, market stalls, roads and lamps.
+The first server start builds any missing capitals and saves them into the world; admins can
+rebuild or teleport with `/city`.
+
+Every capital has three persistent NPCs — Steward, Captain and Loremaster. Right-click to
+open their dialogue. The Steward offers that kingdom's quest; the Loremaster tells local
+lore. Quests are simple kill/collect objectives with XP and item rewards, tracked in the HUD
+and saved per player.
+
+Capitals are also territory capture points. A siege progresses while the attacking kingdom's
+players stand inside the enemy capital and is slowed by defenders. At 100% the capital and
+its territory change owner. Non-members cannot break or place blocks inside a held capital.
+
 
 ### Legendarium artifacts
 
@@ -122,6 +143,10 @@ Controls:
 - **Shift + right-click with the One Ring** — role ability; on a mob as Dark Lord — dominate.
 - `/race` — race selection.
 - `/kingdom` — kingdom screen.
+- `/kingdom capital` — travel to your capital.
+- `/kingdom siege start <kingdom>` — begin a siege as a king at war.
+- `/city list` / `/city here` — list capitals or identify the current one.
+- Right-click a capital NPC — dialogue, quests and lore.
 
 ## Server quick start
 
@@ -175,13 +200,16 @@ Java 17 JDK (or put its `bin` directory first in `PATH`) before starting the ser
 /arda ring cleanse <targets>
 /arda ring call          # Dark Lord only
 /arda selftest <player>
+
+/city build [kingdom]    # rebuild all or one capital
+/city tp <kingdom>       # admin teleport to a capital
 ```
 
 Artifacts are normal Legendarium items; give them with vanilla:
 
 ```
 /give <player> legendarium:silmaril
-/give <player> legendarium:weapon_narsil
+/give <player> legendarium:narcil
 ```
 
 The full item/ability table is in `docs/PLAN_2.0.md`.
@@ -191,7 +219,8 @@ The full item/ability table is in `docs/PLAN_2.0.md`.
 - Client: `config/ardalegacy-client.toml` — HUD position/scale, ring status.
 - Server: `config/ardalegacy-server.toml` or `<world>/serverconfig/ardalegacy-server.toml` —
   race cooldown, ring multiplier, domination limits, PvP, hearing radius, artifact
-  multipliers, Troll/Bear size, sunlight weakness, ring drop permission.
+  multipliers, Troll/Bear size, sunlight weakness, ring drop permission, city auto-build,
+  territory protection, sieges and quests.
 
 ## Build and test
 
@@ -201,19 +230,23 @@ The full item/ability table is in `docs/PLAN_2.0.md`.
 ```
 
 The jar is written to `build/libs/ardalegacy-2.0.0.jar`. Tests cover race definitions,
-NBT persistence, role/kingdom limits, packet codecs, artifact JSON completeness, ring
-modes and RU/EN language-key parity.
+NBT persistence, role/kingdom limits, city and quest data, packet codecs, artifact JSON
+completeness, ring modes and RU/EN language-key parity.
 
 ## Known limitations
 
-- No cities, NPCs, quests, sieges or region capture yet.
-- No built-in capital coordinates or `/arda map` commands; use `/tp` and `/setworldspawn`.
+- Capitals are compact generated layouts (walls, keep, houses, market); interiors are
+  intentionally simple and can be decorated by hand.
+- Quests are one introductory kill/collect task per kingdom, with one Steward turn-in.
+- Territory protection covers the capital square only, not the whole kingdom region.
+- Sieges need online attackers/defenders and an active war; there are no siege camps or NPC
+  armies yet.
+- No built-in `/arda map` commands; use `/city tp`, `/tp` and `/setworldspawn`.
 - The map has terrain but no structures, and some original modpack decoration is absent.
 - The map references two Terralith biomes. Without Terralith 1.20.1 those sections load
   with the default biome and log a recoverable warning; terrain itself is unaffected.
 - Artifact uniqueness (one Silmaril, one Arkenstone) is an admin rule, not code-enforced.
 - The Ring cannot be dropped with Q, but container storage is not blocked.
-- HUD does not yet show ring corruption or the ring mode.
 - Client screens and HUD were compiled and unit-tested, but not visually automated.
 
 ## Licensing

@@ -78,4 +78,25 @@ class KingdomDataTest {
         assertNull(data.kingdom(player));
         assertFalse(data.members().containsKey(player));
     }
+
+    @Test void territoryOwnersAndSiegesRoundTrip() {
+        KingdomData data = KingdomData.create();
+        assertEquals(Kingdom.GONDOR, data.owner(Kingdom.GONDOR));
+        data.setOwner(Kingdom.GONDOR, Kingdom.MORDOR);
+        assertEquals(Kingdom.MORDOR, data.owner(Kingdom.GONDOR));
+
+        data.startSiege(Kingdom.GONDOR, Kingdom.ROHAN, 100L);
+        assertEquals(Kingdom.ROHAN, data.siege(Kingdom.GONDOR).attacker());
+        data.updateSiege(Kingdom.GONDOR, 140, 200L);
+        assertEquals(100, data.siege(Kingdom.GONDOR).progress());
+
+        KingdomData copy = KingdomData.load(data.save(new CompoundTag()));
+        assertEquals(Kingdom.MORDOR, copy.owner(Kingdom.GONDOR));
+        assertEquals(Kingdom.ROHAN, copy.siege(Kingdom.GONDOR).attacker());
+        assertEquals(100, copy.siege(Kingdom.GONDOR).progress());
+        assertEquals(200L, copy.siege(Kingdom.GONDOR).updatedAt());
+
+        copy.clearSiege(Kingdom.GONDOR);
+        assertNull(copy.siege(Kingdom.GONDOR));
+    }
 }
