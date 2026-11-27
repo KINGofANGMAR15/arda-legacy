@@ -23,11 +23,12 @@ public final class RaceSizeEvents {
         }
         boolean bear = data.getRace() == Race.BEORNING
                 && data.getBearFormUntil() > player.level().getGameTime();
-        float scale = RaceSize.scaleFor(data.getRace(), bear, ArdaConfig.trollSizeScale());
-        if (scale == 1.0f) {
+        float width = RaceSize.widthScale(data, bear, ArdaConfig.trollSizeScale());
+        float height = RaceSize.heightScale(data, bear, ArdaConfig.trollSizeScale());
+        if (width == 1.0f && height == 1.0f) {
             return;
         }
-        event.setNewSize(event.getNewSize().scale(scale));
-        event.setNewEyeHeight(event.getNewEyeHeight() * scale);
+        event.setNewSize(event.getNewSize().scale(width, height));
+        event.setNewEyeHeight(event.getNewEyeHeight() * height);
     }
 }

@@ -4,6 +4,7 @@ import com.fizik.ardalegacy.ArdaLegacy;
 import com.fizik.ardalegacy.dominion.DominionEvents;
 import com.fizik.ardalegacy.dominion.DominionManager;
 import com.fizik.ardalegacy.item.ArdaItems;
+import com.fizik.ardalegacy.race.AppearanceManager;
 import com.fizik.ardalegacy.race.Race;
 import com.fizik.ardalegacy.race.RaceAbilities;
 import com.fizik.ardalegacy.race.RaceCapability;
@@ -101,6 +102,10 @@ public final class ArdaCommands {
                                         .then(Commands.argument("role", StringArgumentType.word())
                                                 .suggests(ROLE_SUGGESTIONS)
                                                 .executes(ArdaCommands::setRole))))
+                        .then(Commands.literal("witchking")
+                                .requires(source -> source.hasPermission(3))
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(ArdaCommands::setWitchKing)))
                         .then(Commands.literal("clear")
                                 .requires(source -> source.hasPermission(3))
                                 .then(Commands.argument("targets", EntityArgument.players())
@@ -130,6 +135,9 @@ public final class ArdaCommands {
                         .then(Commands.literal("call").executes(ArdaCommands::callNazgul))
                         .then(Commands.literal("terror").executes(ArdaCommands::ringTerror))
                         .then(Commands.literal("hide").executes(ArdaCommands::ringHide)))
+                .then(Commands.literal("form")
+                        .then(Commands.literal("fair").executes(ArdaCommands::toggleFairForm))
+                        .then(Commands.literal("spirit").executes(ArdaCommands::toggleSpiritForm)))
                 .then(Commands.literal("selftest")
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.argument("target", EntityArgument.player())
@@ -310,6 +318,69 @@ public final class ArdaCommands {
                     "command.ardalegacy.role.list.line",
                     Component.translatable(role.translationKey()), used, role.limit()), false);
         }
+        return 1;
+    }
+
+    private static int setWitchKing(CommandContext<CommandSourceStack> context) {
+        Collection<ServerPlayer> targets;
+        try {
+            targets = EntityArgument.getPlayers(context, "targets");
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.player_only"));
+            return 0;
+        }
+        int changed = 0;
+        for (ServerPlayer target : targets) {
+            RaceData data = RaceCapability.get(target);
+            if (data == null || data.getSpecialRole() != SpecialRole.NAZGUL) {
+                context.getSource().sendFailure(Component.translatable(
+                        "command.ardalegacy.role.witchking_nazgul", target.getDisplayName()));
+                continue;
+            }
+            data.setWitchKing(true);
+            changed++;
+            target.displayClientMessage(
+                    Component.translatable("command.ardalegacy.role.witchking_granted"), false);
+        }
+        int total = changed;
+        if (total > 0) {
+            context.getSource().sendSuccess(
+                    () -> Component.translatable("command.ardalegacy.role.witchking_set", total), true);
+        }
+        return total;
+    }
+
+    private static int toggleFairForm(CommandContext<CommandSourceStack> context) {
+        ServerPlayer player = context.getSource().getPlayer();
+        if (player == null) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.player_only"));
+            return 0;
+        }
+        if (!AppearanceManager.toggleFairForm(player)) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.form.dark_lord_only"));
+            return 0;
+        }
+        RaceData data = RaceCapability.get(player);
+        boolean enabled = data != null && data.isFairForm();
+        context.getSource().sendSuccess(() -> Component.translatable(
+                enabled ? "command.ardalegacy.form.fair_on" : "command.ardalegacy.form.fair_off"), false);
+        return 1;
+    }
+
+    private static int toggleSpiritForm(CommandContext<CommandSourceStack> context) {
+        ServerPlayer player = context.getSource().getPlayer();
+        if (player == null) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.player_only"));
+            return 0;
+        }
+        if (!AppearanceManager.toggleSpiritForm(player)) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.form.nazgul_only"));
+            return 0;
+        }
+        RaceData data = RaceCapability.get(player);
+        boolean enabled = data != null && data.isSpiritForm();
+        context.getSource().sendSuccess(() -> Component.translatable(
+                enabled ? "command.ardalegacy.form.spirit_on" : "command.ardalegacy.form.spirit_off"), false);
         return 1;
     }
 

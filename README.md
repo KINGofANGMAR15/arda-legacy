@@ -1,4 +1,4 @@
-# Arda Legacy 2.1
+# Arda Legacy 2.2
 
 **Author:** Fyodor Makovka (KINGofANGMAR15) · **License:** MIT
 
@@ -120,7 +120,26 @@ can be worn at a time, and the choice survives logout.
 The Nine refuse non-Nazgûl wearers with an action-bar message. The Dark Lord is not a Nazgûl
 for this check. Rings are admin-given with `/arda ring ofpower`; they are not craftable.
 
-### The One Ring
+### Racial equipment, forms and the Morgul blade
+
+Version 2.2 adds ordinary craftable equipment for each of the six playable peoples: helmet, chestplate, leggings, boots, sword and bow. The recipes use iron, leather, sticks and string and are generated into the mod data pack. Nazgûl receive a black hood and cloak; only Nazgûl may wear them. Sauron receives a unique four-piece dark-armour set for the Dark Lord role. Wrong-role armour is automatically removed from the wearer.
+
+The Nazgûl default form is full invisibility. Putting on the Nazgûl cloak replaces it with a fully black silhouette. Dark Lord players can toggle the **Fair Form** — a translucent white-grey elven ghost — and Nazgûl can toggle a bright white-blue **spirit form**:
+
+```text
+/arda form fair
+/arda form spirit
+```
+
+Dark Lord and Nazgûl hitboxes are taller (3.0 and 2.5 blocks), with width scaled proportionally.
+
+The **Morgul blade** is a Netherite-tier sword usable only by the Witch-king (`/arda role witchking <player>` after assigning the Nazgûl role). Hits inflict eternal Morgul decay, which milk cannot remove. Only a Silmaril — held nearby or used with right-click — cleanses it. After the Witch-king uses the blade, another player who picks it up loses it after three seconds.
+
+## Unique Legendarium loot
+
+Chest loot tables receive a small chance (10%) of one Legendarium artifact. Each artifact can be claimed only once per world; Silmarils are exempt and may repeat. Capital keeps contain loot chests, and the same pool is injected into chest tables from future structures.
+
+## The One Ring
 
 `ardalegacy:one_ring`, not craftable, given by an admin. It is separate from the nineteen
 lesser rings and can be worn at the same time as one of them.
@@ -152,7 +171,7 @@ and must not be used as the server world.
 ## Client install
 
 1. Create a Forge 1.20.1 profile.
-2. Put `ardalegacy-2.1.0.jar` and the Legendarium jar into `mods/`.
+2. Put `ardalegacy-2.2.0.jar` and the Legendarium jar into `mods/`.
 3. Optionally add Curios.
 4. Launch and create/join a world.
 
@@ -251,7 +270,7 @@ The full item/ability table is in `docs/PLAN_2.0.md`.
 ./gradlew test --no-daemon
 ```
 
-The jar is written to `build/libs/ardalegacy-2.1.0.jar`. Tests cover race definitions,
+The jar is written to `build/libs/ardalegacy-2.2.0.jar`. Tests cover race definitions,
 NBT persistence, role/kingdom limits, city and quest data, packet codecs, artifact JSON
 completeness, One Ring modes, all 19 lesser rings and RU/EN language-key parity.
 

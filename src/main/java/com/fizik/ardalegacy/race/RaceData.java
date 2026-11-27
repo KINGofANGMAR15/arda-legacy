@@ -27,6 +27,10 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
     private static final String TAG_FALL_IMMUNE_UNTIL = "FallImmuneUntil";
     private static final String TAG_ARTIFACT_COOLDOWNS = "ArtifactCooldowns";
     private static final String TAG_EQUIPPED_RING = "EquippedRing";
+    private static final String TAG_FAIR_FORM = "FairForm";
+    private static final String TAG_SPIRIT_FORM = "SpiritForm";
+    private static final String TAG_WITCH_KING = "WitchKing";
+    private static final String TAG_MORGUL_DECAY = "MorgulDecay";
 
     private Race race;
     private SpecialRole specialRole;
@@ -45,6 +49,11 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
     private long fallImmuneUntil;
     private final Map<ResourceLocation, Long> artifactCooldowns = new HashMap<>();
     private String equippedRing;
+    private boolean fairForm;
+    private boolean spiritForm;
+    private boolean witchKing;
+    private boolean morgulDecay;
+    private Appearance appearance = Appearance.NORMAL;
 
     public Race getRace() {
         return race;
@@ -190,6 +199,46 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
         this.equippedRing = equippedRing == null || equippedRing.isBlank() ? null : equippedRing;
     }
 
+    public boolean isFairForm() {
+        return fairForm;
+    }
+
+    public void setFairForm(boolean fairForm) {
+        this.fairForm = fairForm;
+    }
+
+    public boolean isSpiritForm() {
+        return spiritForm;
+    }
+
+    public void setSpiritForm(boolean spiritForm) {
+        this.spiritForm = spiritForm;
+    }
+
+    public boolean isWitchKing() {
+        return witchKing;
+    }
+
+    public void setWitchKing(boolean witchKing) {
+        this.witchKing = witchKing;
+    }
+
+    public boolean hasMorgulDecay() {
+        return morgulDecay;
+    }
+
+    public void setMorgulDecay(boolean morgulDecay) {
+        this.morgulDecay = morgulDecay;
+    }
+
+    public Appearance getAppearance() {
+        return appearance;
+    }
+
+    public void setAppearance(Appearance appearance) {
+        this.appearance = appearance == null ? Appearance.NORMAL : appearance;
+    }
+
     public boolean isMaia() {
         return race == Race.MAIA;
     }
@@ -212,6 +261,11 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
         this.artifactCooldowns.clear();
         this.artifactCooldowns.putAll(other.artifactCooldowns);
         this.equippedRing = other.equippedRing;
+        this.fairForm = other.fairForm;
+        this.spiritForm = other.spiritForm;
+        this.witchKing = other.witchKing;
+        this.morgulDecay = other.morgulDecay;
+        this.appearance = other.appearance;
         this.ringActive = false;
     }
 
@@ -248,6 +302,10 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
         if (equippedRing != null) {
             tag.putString(TAG_EQUIPPED_RING, equippedRing);
         }
+        tag.putBoolean(TAG_FAIR_FORM, fairForm);
+        tag.putBoolean(TAG_SPIRIT_FORM, spiritForm);
+        tag.putBoolean(TAG_WITCH_KING, witchKing);
+        tag.putBoolean(TAG_MORGUL_DECAY, morgulDecay);
         return tag;
     }
 
@@ -278,5 +336,9 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
             }
         }
         setEquippedRing(tag.contains(TAG_EQUIPPED_RING) ? tag.getString(TAG_EQUIPPED_RING) : null);
+        this.fairForm = tag.getBoolean(TAG_FAIR_FORM);
+        this.spiritForm = tag.getBoolean(TAG_SPIRIT_FORM);
+        this.witchKing = tag.getBoolean(TAG_WITCH_KING);
+        this.morgulDecay = tag.getBoolean(TAG_MORGUL_DECAY);
     }
 }

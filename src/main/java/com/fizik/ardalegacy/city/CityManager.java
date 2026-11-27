@@ -22,6 +22,12 @@ public final class CityManager {
             return;
         }
         int built = buildMissing(event.getServer());
+        ServerLevel level = event.getServer().getLevel(Level.OVERWORLD);
+        if (level != null) {
+            for (Capital capital : Capital.all()) {
+                CityLoot.ensureChests(level, capital, baseY(event.getServer(), capital));
+            }
+        }
         if (built > 0) {
             ArdaLegacy.LOGGER.info("Built {} Middle-earth capitals", built);
         }
@@ -60,6 +66,7 @@ public final class CityManager {
         int baseY = CityBuilder.build(level, capital);
         data.markBuilt(capital.kingdom(), baseY, level.getGameTime());
         com.fizik.ardalegacy.npc.NpcManager.spawnForCity(level, capital, baseY);
+        CityLoot.ensureChests(level, capital, baseY);
         ArdaLegacy.LOGGER.info("Built {} at {},{} (base y={})",
                 capital.kingdom().id(), capital.x(), capital.z(), baseY);
         return true;

@@ -3,6 +3,7 @@ package com.fizik.ardalegacy.client;
 import com.fizik.ardalegacy.kingdom.Kingdom;
 import com.fizik.ardalegacy.kingdom.KingdomRank;
 import com.fizik.ardalegacy.network.S2CKingdomSync;
+import com.fizik.ardalegacy.race.Appearance;
 import com.fizik.ardalegacy.race.Race;
 import com.fizik.ardalegacy.race.RingMode;
 import com.fizik.ardalegacy.role.SpecialRole;
@@ -11,6 +12,7 @@ import java.util.List;
 
 public final class ClientRaceCache {
     private static volatile Race race;
+    private static volatile Appearance appearance = Appearance.NORMAL;
     private static volatile SpecialRole specialRole;
     private static volatile int nazgulCount;
     private static volatile int darkLordCount;
@@ -33,10 +35,11 @@ public final class ClientRaceCache {
     private ClientRaceCache() {
     }
 
-    public static void update(String raceId, boolean chosen, boolean ringActive,
+    public static void update(String raceId, String appearanceId, boolean chosen, boolean ringActive,
                               String ringModeId, int ringCorruption,
                               long readyAt, long bearFormUntil, long serverGameTime) {
         race = Race.byId(raceId);
+        appearance = Appearance.byId(appearanceId);
         ClientRaceCache.chosen = chosen;
         ClientRaceCache.ringActive = ringActive;
         ringMode = RingMode.byId(ringModeId);
@@ -77,6 +80,10 @@ public final class ClientRaceCache {
 
     public static Race race() {
         return race;
+    }
+
+    public static Appearance appearance() {
+        return appearance;
     }
 
     public static boolean chosen() {

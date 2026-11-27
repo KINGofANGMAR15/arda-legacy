@@ -95,6 +95,11 @@ public final class RaceManager {
         }
         SpecialRoleManager.clear(player);
         RingEquipment.clear(player);
+        data.setFairForm(false);
+        data.setSpiritForm(false);
+        data.setWitchKing(false);
+        data.setMorgulDecay(false);
+        data.setAppearance(Appearance.NORMAL);
         TimedAttributes.clear(player);
         removeAttributes(player);
         data.setRace(null);
@@ -150,6 +155,7 @@ public final class RaceManager {
         String raceId = data.getRace() == null ? null : data.getRace().id();
         ArdaNetwork.sendToPlayer(player, new S2CRaceSync(
                 raceId,
+                data.getAppearance().id(),
                 data.isChosen(),
                 data.isRingActive(),
                 data.getRingMode(),
@@ -173,7 +179,8 @@ public final class RaceManager {
         }
         String raceId = data.getRace() == null ? null : data.getRace().id();
         ArdaNetwork.sendToAll(new S2CPlayerRaceSync(
-                player.getUUID(), raceId, data.getBearFormUntil(), player.serverLevel().getGameTime()));
+                player.getUUID(), raceId, data.getAppearance().id(),
+                data.getBearFormUntil(), player.serverLevel().getGameTime()));
     }
 
     public static void sendAllRacesTo(ServerPlayer newcomer) {
@@ -189,7 +196,8 @@ public final class RaceManager {
             }
             String raceId = data.getRace() == null ? null : data.getRace().id();
             ArdaNetwork.sendToPlayer(newcomer, new S2CPlayerRaceSync(
-                    other.getUUID(), raceId, data.getBearFormUntil(), gameTime));
+                    other.getUUID(), raceId, data.getAppearance().id(),
+                    data.getBearFormUntil(), gameTime));
         }
     }
 
@@ -233,6 +241,8 @@ public final class RaceManager {
         KingdomManager.tick(player);
         ArtifactManager.tick(player);
         RingEquipment.tick(player);
+        AppearanceManager.tick(player);
+        com.fizik.ardalegacy.morgul.MorgulDecayManager.tick(player);
         if (player.tickCount % 20 == 0) {
             RingManager.tick(player);
         }

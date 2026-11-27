@@ -1,6 +1,7 @@
 package com.fizik.ardalegacy.network;
 
 import com.fizik.ardalegacy.client.ClientPacketHandlers;
+import com.fizik.ardalegacy.race.Appearance;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
@@ -11,6 +12,7 @@ import java.util.function.Supplier;
 
 public record S2CRaceSync(
         String raceId,
+        String appearance,
         boolean chosen,
         boolean ringActive,
         String ringMode,
@@ -24,6 +26,7 @@ public record S2CRaceSync(
         if (message.raceId() != null) {
             buffer.writeUtf(message.raceId(), 64);
         }
+        buffer.writeByte(Appearance.byId(message.appearance()).ordinal());
         buffer.writeBoolean(message.chosen());
         buffer.writeBoolean(message.ringActive());
         buffer.writeBoolean(message.ringMode() != null);
@@ -38,8 +41,10 @@ public record S2CRaceSync(
 
     public static S2CRaceSync decode(FriendlyByteBuf buffer) {
         String raceId = buffer.readBoolean() ? buffer.readUtf(64) : null;
+        Appearance appearance = Appearance.values()[Math.floorMod(buffer.readByte(), Appearance.values().length)];
         return new S2CRaceSync(
                 raceId,
+                appearance.id(),
                 buffer.readBoolean(),
                 buffer.readBoolean(),
                 buffer.readBoolean() ? buffer.readUtf(32) : null,

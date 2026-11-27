@@ -41,7 +41,7 @@
       "item": "legendarium:weapon_anguirel",
       "ability": "lifesteal",
       "cooldown": 45,
-      "favored": "uruk",
+      "favored": "human",
       "passive": {
         "attack": 1,
         "lifesteal": 0.1
@@ -51,7 +51,7 @@
       "item": "legendarium:weapon_aranruth",
       "ability": "holy_nova",
       "cooldown": 30,
-      "favored": "human",
+      "favored": "elf",
       "passive": {
         "attack": 1
       }
@@ -115,7 +115,7 @@
       "item": "legendarium:weapon_dagmor",
       "ability": "poison",
       "cooldown": 30,
-      "favored": "uruk",
+      "favored": "human",
       "passive": {
         "attack": 1
       }
@@ -151,7 +151,7 @@
       "item": "legendarium:weapon_dramborleg",
       "ability": "whirlwind",
       "cooldown": 25,
-      "favored": "dwarf",
+      "favored": "human",
       "passive": {
         "attack": 1
       }
@@ -268,7 +268,7 @@
       "item": "legendarium:weapon_gurthang",
       "ability": "lifesteal",
       "cooldown": 45,
-      "favored": "uruk",
+      "favored": "human",
       "passive": {
         "attack": 1
       }
@@ -342,7 +342,7 @@
       "item": "legendarium:weapon_mouthofsauron",
       "ability": "fear",
       "cooldown": 35,
-      "favored": "uruk",
+      "favored": "human",
       "passive": {
         "attack": 2
       }

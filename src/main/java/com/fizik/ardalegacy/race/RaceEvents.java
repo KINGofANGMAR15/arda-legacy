@@ -59,8 +59,8 @@ public final class RaceEvents {
         }
         String raceId = data.getRace() == null ? null : data.getRace().id();
         ArdaNetwork.sendToPlayer(tracker, new S2CPlayerRaceSync(
-                tracked.getUUID(), raceId, data.getBearFormUntil(),
-                tracked.serverLevel().getGameTime()));
+                tracked.getUUID(), raceId, data.getAppearance().id(),
+                data.getBearFormUntil(), tracked.serverLevel().getGameTime()));
     }
 
     @SubscribeEvent

@@ -1,6 +1,10 @@
 package com.fizik.ardalegacy.race;
 
+import com.fizik.ardalegacy.role.SpecialRole;
+
 public final class RaceSize {
+    private static final float PLAYER_HEIGHT = 1.8f;
+
     private RaceSize() {
     }
 
@@ -16,5 +20,26 @@ public final class RaceSize {
             return 1.15f;
         }
         return 1.0f;
+    }
+
+    public static float widthScale(RaceData data, boolean bearForm, double trollScale) {
+        return specialHeight(data) > 0 ? specialHeight(data) : scaleFor(data.getRace(), bearForm, trollScale);
+    }
+
+    public static float heightScale(RaceData data, boolean bearForm, double trollScale) {
+        return specialHeight(data) > 0 ? specialHeight(data) : scaleFor(data.getRace(), bearForm, trollScale);
+    }
+
+    private static float specialHeight(RaceData data) {
+        if (data == null) {
+            return 0.0f;
+        }
+        if (data.getSpecialRole() == SpecialRole.DARK_LORD) {
+            return 3.0f / PLAYER_HEIGHT;
+        }
+        if (data.getSpecialRole() == SpecialRole.NAZGUL) {
+            return 2.5f / PLAYER_HEIGHT;
+        }
+        return 0.0f;
     }
 }

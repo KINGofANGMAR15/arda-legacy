@@ -5,6 +5,7 @@ import com.fizik.ardalegacy.network.S2COpenDialogue;
 import com.fizik.ardalegacy.network.S2CPlayerRaceSync;
 import com.fizik.ardalegacy.network.S2CRaceSync;
 import com.fizik.ardalegacy.network.S2CSpecialRoleSync;
+import com.fizik.ardalegacy.race.Appearance;
 import com.fizik.ardalegacy.race.Race;
 import com.fizik.ardalegacy.race.RaceCapability;
 import com.fizik.ardalegacy.race.RaceData;
@@ -26,7 +27,7 @@ public final class ClientPacketHandlers {
     }
 
     public static void onRaceSync(S2CRaceSync message) {
-        ClientRaceCache.update(message.raceId(), message.chosen(), message.ringActive(),
+        ClientRaceCache.update(message.raceId(), message.appearance(), message.chosen(), message.ringActive(),
                 message.ringMode(), message.ringCorruption(),
                 message.readyAt(), message.bearFormUntil(), message.serverGameTime());
         Level level = Minecraft.getInstance().level;
@@ -39,6 +40,7 @@ public final class ClientPacketHandlers {
             return;
         }
         data.setRace(Race.byId(message.raceId()));
+        data.setAppearance(Appearance.byId(message.appearance()));
         data.setChosen(message.chosen());
         data.setRingActive(message.ringActive());
         data.setRingMode(message.ringMode());
@@ -63,6 +65,7 @@ public final class ClientPacketHandlers {
             return;
         }
         data.setRace(Race.byId(message.raceId()));
+        data.setAppearance(Appearance.byId(message.appearance()));
         data.setChosen(message.raceId() != null);
         long remaining = Math.max(0, message.bearFormUntil() - message.serverGameTime());
         data.setBearFormUntil(remote.level().getGameTime() + remaining);
