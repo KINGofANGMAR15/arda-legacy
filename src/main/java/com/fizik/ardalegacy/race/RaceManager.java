@@ -9,7 +9,6 @@ import com.fizik.ardalegacy.network.S2COpenRaceScreen;
 import com.fizik.ardalegacy.network.S2CPlayerRaceSync;
 import com.fizik.ardalegacy.network.S2CRaceSync;
 import com.fizik.ardalegacy.quest.QuestManager;
-import com.fizik.ardalegacy.ring.RingEquipment;
 import com.fizik.ardalegacy.role.SpecialRoleManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;

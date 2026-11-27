@@ -1,7 +1,7 @@
 package com.fizik.ardalegacy.race;
 
 import com.fizik.ardalegacy.gear.GearSet;
-import com.fizik.ardalegacy.item.ArdaArmorItem;
+import com.fizik.ardalegacy.gear.ArdaArmorItem;
 import com.fizik.ardalegacy.role.SpecialRole;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;

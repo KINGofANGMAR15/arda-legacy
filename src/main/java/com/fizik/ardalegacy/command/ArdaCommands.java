@@ -12,7 +12,7 @@ import com.fizik.ardalegacy.race.RaceData;
 import com.fizik.ardalegacy.race.RaceManager;
 import com.fizik.ardalegacy.race.RingManager;
 import com.fizik.ardalegacy.ring.ArdaRing;
-import com.fizik.ardalegacy.ring.RingEquipment;
+import com.fizik.ardalegacy.race.RingEquipment;
 import com.fizik.ardalegacy.role.SpecialRole;
 import com.fizik.ardalegacy.role.SpecialRoleData;
 import com.fizik.ardalegacy.role.SpecialRoleManager;

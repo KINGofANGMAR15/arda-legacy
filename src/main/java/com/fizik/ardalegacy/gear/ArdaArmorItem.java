@@ -1,7 +1,6 @@
-package com.fizik.ardalegacy.item;
+package com.fizik.ardalegacy.gear;
 
 import com.fizik.ardalegacy.ArdaLegacy;
-import com.fizik.ardalegacy.gear.GearPiece;
 import com.fizik.ardalegacy.race.RaceCapability;
 import com.fizik.ardalegacy.race.RaceData;
 import net.minecraft.ChatFormatting;

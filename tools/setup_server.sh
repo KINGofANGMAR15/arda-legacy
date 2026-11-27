@@ -7,6 +7,7 @@ FORGE_INSTALLER="forge-${FORGE_VERSION}-installer.jar"
 FORGE_URL="https://maven.minecraftforge.net/net/minecraftforge/forge/${FORGE_VERSION}/${FORGE_INSTALLER}"
 MEMORY="${MEMORY:-4G}"
 LEGENDARIUM_JAR="${LEGENDARIUM_JAR:-$HOME/Загрузки/1.20.X-Legendary-Item-v23.12.29.jar}"
+CURIOS_JAR="${CURIOS_JAR:-$HOME/Загрузки/curios-forge-5.14.1-1.20.1.jar}"
 
 mkdir -p server/mods server/config server/libraries
 
@@ -66,6 +67,13 @@ if [[ -z "${MOD_VERSION}" || ! -f "build/libs/ardalegacy-${MOD_VERSION}.jar" ]];
 fi
 rm -f server/mods/ardalegacy-*.jar
 cp -f "build/libs/ardalegacy-${MOD_VERSION}.jar" server/mods/
+
+if [[ ! -f "${CURIOS_JAR}" ]]; then
+    echo "ERROR: Curios API jar not found at ${CURIOS_JAR}" >&2
+    echo "       Curios is required. Put curios-forge-5.14.1-1.20.1.jar into server/mods/." >&2
+    exit 1
+fi
+cp -f "${CURIOS_JAR}" server/mods/
 
 if [[ -f "${LEGENDARIUM_JAR}" ]]; then
     cp -f "${LEGENDARIUM_JAR}" server/mods/

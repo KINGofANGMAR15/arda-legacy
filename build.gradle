@@ -30,10 +30,16 @@ minecraft {
     }
 }
 
-repositories { mavenCentral() }
+repositories {
+    mavenCentral()
+    maven { url = uri('local-maven') }
+    maven { url = 'https://maven.theillusivec4.top/' }
+}
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    compileOnly fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}")
+    runtimeOnly fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}")
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
 }
 

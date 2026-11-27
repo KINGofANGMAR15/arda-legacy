@@ -1,4 +1,4 @@
-# Arda Legacy 2.3
+# Arda Legacy 2.4
 
 **Author:** Fyodor Makovka (KINGofANGMAR15) · **License:** MIT
 
@@ -17,7 +17,7 @@ sieges are included.
 - Java **17**
 - **Legendarium / Legendary Item** `1.20.X-Legendary-Item-v23.12.29` — required for the
   54 artifact items; without it Arda Legacy still loads and all other features work
-- **Curios** — optional
+- **Curios API** `5.14.1+1.20.1` — required; the lesser rings use its ring slot
 
 Use a clean profile. Epic Fight, Expanded Combat and TACZ are not supported because they
 compete for right-click and `R`.
@@ -109,9 +109,10 @@ stone skin, beast call, arcane burst, greed and the Silmaril's Light of the Tree
 
 > **The Nine are soulbound.** A Nazgûl who puts on one of the Nine permanently becomes that Nazgûl; the ring cannot be removed or dropped, survives death, and only `/arda ring unbind <player>` can release it. Wearing the Witch-king's ring grants the Witch-king status and use of the Morgul blade.
 
-All nineteen lesser Rings of Power are separate `ardalegacy` items. Right-click a ring to
-wear it, right-click it again (or right-click another ring) to change. Only one lesser ring
-can be worn at a time, and the choice survives logout.
+All nineteen lesser Rings of Power are separate `ardalegacy` items and use the **Curios ring
+slot**. Right-click a ring, or move it into the ring slot, to wear it. Only one lesser ring
+can be worn at a time; the choice survives logout. While worn, a small band in the ring's
+colour is drawn around the character's right wrist.
 
 | Set | Items | Effect while worn |
 |---|---|---|
@@ -135,7 +136,7 @@ The Nazgûl default form is full invisibility. Putting on the Nazgûl cloak repl
 
 Dark Lord and Nazgûl hitboxes are taller (3.0 and 2.5 blocks), with width scaled proportionally.
 
-The **Morgul blade** is a Netherite-tier sword usable only by the Witch-king (`/arda role witchking <player>` after assigning the Nazgûl role). Hits inflict eternal Morgul decay, which milk cannot remove. Only a Silmaril — held nearby or used with right-click — cleanses it. After the Witch-king uses the blade, another player who picks it up loses it after three seconds.
+The **Morgul blade** is a Netherite-tier sword usable only by the Witch-king. Wear the **Ring of the Witch-king** as a Nazgûl (or assign the status with `/arda role witchking <player>` after the Nazgûl role). Hits inflict eternal Morgul decay, which milk cannot remove. Only a Silmaril — held nearby or used with right-click — cleanses it. After the Witch-king uses the blade, another player who picks it up loses it after three seconds.
 
 ## Unique Legendarium loot
 
@@ -173,14 +174,14 @@ and must not be used as the server world.
 ## Client install
 
 1. Create a Forge 1.20.1 profile.
-2. Put `ardalegacy-2.3.0.jar` and the Legendarium jar into `mods/`.
-3. Optionally add Curios.
+2. Put `ardalegacy-2.4.0.jar`, Curios API and the Legendarium jar into `mods/`.
+3. Curios is required, not optional.
 4. Launch and create/join a world.
 
 Controls:
 
 - **R** — racial or special-role active ability (rebindable).
-- **Right-click one of the Three, Seven or Nine** — wear or remove that lesser ring.
+- **Right-click one of the Three, Seven or Nine, or move it into the Curios ring slot** — wear that lesser ring. Bound Nazgûl rings cannot be removed.
 - **Right-click with the One Ring** — toggle ring mode.
 - **Shift + right-click with the One Ring** — role ability; on a mob as Dark Lord — dominate.
 - `/race` — race selection.
@@ -209,8 +210,9 @@ cd server
 ```
 
 `setup_server.sh` writes Aikar/G1GC JVM flags into `server/user_jvm_args.txt`, installs
-Forge 1.20.1-47.3.19, builds the mod, copies the jar, looks for Legendarium in
-`~/Загрузки`, and calls `install_map.sh` when `server/world` is absent.
+Forge 1.20.1-47.3.19, builds the mod, copies the jar, copies Curios from `~/Загрузки`
+(required), looks for Legendarium in `~/Загрузки`, and calls `install_map.sh` when
+`server/world` is absent.
 
 Backups:
 
@@ -239,6 +241,7 @@ Java 17 JDK (or put its `bin` directory first in `PATH`) before starting the ser
 
 /arda ring give <targets>
 /arda ring ofpower <targets> <nenya|narya|vilya|dwarf_ring_ruby|...|man_ring_uvatha>
+/arda ring unbind <targets>   # release a soulbound Nazgûl ring
 /arda ring restore <targets>
 /arda ring cleanse <targets>
 /arda ring call          # Dark Lord only
@@ -272,7 +275,7 @@ The full item/ability table is in `docs/PLAN_2.0.md`.
 ./gradlew test --no-daemon
 ```
 
-The jar is written to `build/libs/ardalegacy-2.3.0.jar`. Tests cover race definitions,
+The jar is written to `build/libs/ardalegacy-2.4.0.jar`. Tests cover race definitions,
 NBT persistence, role/kingdom limits, city and quest data, packet codecs, artifact JSON
 completeness, One Ring modes, all 19 lesser rings and RU/EN language-key parity.
 

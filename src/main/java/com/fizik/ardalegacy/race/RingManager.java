@@ -3,12 +3,13 @@ package com.fizik.ardalegacy.race;
 import com.fizik.ardalegacy.config.ArdaConfig;
 import com.fizik.ardalegacy.dominion.DominionManager;
 import com.fizik.ardalegacy.dominion.Targeting;
-import com.fizik.ardalegacy.item.ArdaItems;
 import com.fizik.ardalegacy.kingdom.Kingdom;
 import com.fizik.ardalegacy.kingdom.KingdomData;
 import com.fizik.ardalegacy.role.SpecialRole;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -21,6 +22,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.nio.charset.StandardCharsets;
@@ -31,6 +33,12 @@ import java.util.UUID;
  * Nine, and the active ring powers.
  */
 public final class RingManager {
+    private static final ResourceLocation ONE_RING_ID = new ResourceLocation("ardalegacy", "one_ring");
+
+    public static Item oneRing() {
+        return BuiltInRegistries.ITEM.get(ONE_RING_ID);
+    }
+
     private static final UUID RING_ATTACK =
             UUID.nameUUIDFromBytes("ardalegacy:ring_attack".getBytes(StandardCharsets.UTF_8));
     private static final int CORRUPTION_INTERVAL = 30 * 20;
@@ -79,7 +87,7 @@ public final class RingManager {
             player.displayClientMessage(Component.translatable("message.ardalegacy.race.required"), true);
             return false;
         }
-        if (player.getCooldowns().isOnCooldown(ArdaItems.ONE_RING.get())) {
+        if (player.getCooldowns().isOnCooldown(oneRing())) {
             return false;
         }
         if (!isRingInInventory(player)) {
@@ -101,7 +109,7 @@ public final class RingManager {
                     Component.translatable("message.ardalegacy.ring.on",
                             Component.translatable(mode.translationKey())), true);
         }
-        player.getCooldowns().addCooldown(ArdaItems.ONE_RING.get(), 20);
+        player.getCooldowns().addCooldown(oneRing(), 20);
         RaceManager.sync(player);
         return true;
     }
@@ -518,12 +526,12 @@ public final class RingManager {
 
     public static boolean isRingInInventory(ServerPlayer player) {
         for (ItemStack stack : player.getInventory().items) {
-            if (stack.is(ArdaItems.ONE_RING.get())) {
+            if (stack.is(oneRing())) {
                 return true;
             }
         }
         for (ItemStack stack : player.getInventory().offhand) {
-            if (stack.is(ArdaItems.ONE_RING.get())) {
+            if (stack.is(oneRing())) {
                 return true;
             }
         }

@@ -1,7 +1,6 @@
 package com.fizik.ardalegacy.gear;
 
 import com.fizik.ardalegacy.ArdaLegacy;
-import com.fizik.ardalegacy.item.ArdaArmorItem;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;

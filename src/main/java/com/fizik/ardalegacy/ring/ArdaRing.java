@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * The Three, the Seven and the Nine. The One Ring is handled separately by
- * {@link com.fizik.ardalegacy.item.OneRingItem}.
+ * {@link com.fizik.ardalegacy.race.OneRingItem}.
  */
 public enum ArdaRing {
     NENYA("nenya", RingTier.ELVEN, 0x9FE8FF),

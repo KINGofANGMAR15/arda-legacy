@@ -1,6 +1,7 @@
 package com.fizik.ardalegacy.ring;
 
 import com.fizik.ardalegacy.race.RaceData;
+import com.fizik.ardalegacy.race.RingEquipment;
 import com.fizik.ardalegacy.role.SpecialRole;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;

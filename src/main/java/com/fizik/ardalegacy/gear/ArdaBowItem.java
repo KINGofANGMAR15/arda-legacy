@@ -1,6 +1,5 @@
-package com.fizik.ardalegacy.item;
+package com.fizik.ardalegacy.gear;
 
-import com.fizik.ardalegacy.gear.GearPiece;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BowItem;

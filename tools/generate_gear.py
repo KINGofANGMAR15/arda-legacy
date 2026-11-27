@@ -142,6 +142,7 @@ def main() -> None:
     entity = TEX / "entity"
     entity.mkdir(parents=True, exist_ok=True)
     Image.new("RGBA", (64, 64), (8, 8, 12, 255)).save(entity / "nazgul_black.png")
+    Image.new("RGBA", (16, 16), (255, 255, 255, 255)).save(entity / "ring_band.png")
     print(f"generated {len(generated_ids())} gear icons/models, "
           f"{len(SETS) * 2} armor layers and nazgul_black.png")
 

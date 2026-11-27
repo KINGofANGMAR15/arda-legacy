@@ -1,7 +1,6 @@
-package com.fizik.ardalegacy.item;
+package com.fizik.ardalegacy.race;
 
 import com.fizik.ardalegacy.dominion.DominionManager;
-import com.fizik.ardalegacy.race.RingManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;

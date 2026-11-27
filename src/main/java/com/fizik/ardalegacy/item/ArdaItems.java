@@ -1,10 +1,15 @@
 package com.fizik.ardalegacy.item;
 
 import com.fizik.ardalegacy.ArdaLegacy;
+import com.fizik.ardalegacy.gear.ArdaArmorItem;
+import com.fizik.ardalegacy.gear.ArdaBowItem;
+import com.fizik.ardalegacy.gear.ArdaSwordItem;
 import com.fizik.ardalegacy.gear.GearKind;
 import com.fizik.ardalegacy.gear.GearPiece;
 import com.fizik.ardalegacy.gear.GearSet;
 import com.fizik.ardalegacy.ring.ArdaRing;
+import com.fizik.ardalegacy.race.OneRingItem;
+import com.fizik.ardalegacy.race.RingItem;
 import com.fizik.ardalegacy.ring.RingTier;
 import com.fizik.ardalegacy.morgul.MorgulBladeItem;
 import net.minecraft.core.registries.Registries;
