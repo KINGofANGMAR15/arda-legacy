@@ -53,6 +53,8 @@ public class RingItem extends Item {
         if (ring.tier() == RingTier.MAN) {
             tooltip.add(Component.translatable("ring.ardalegacy.man_only")
                     .withStyle(ChatFormatting.RED));
+            tooltip.add(Component.translatable("ring.ardalegacy.soulbound")
+                    .withStyle(ChatFormatting.DARK_PURPLE));
         }
         tooltip.add(Component.translatable("ring.ardalegacy.equip_hint")
                 .withStyle(ChatFormatting.DARK_GRAY));

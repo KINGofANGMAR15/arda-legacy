@@ -27,6 +27,7 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
     private static final String TAG_FALL_IMMUNE_UNTIL = "FallImmuneUntil";
     private static final String TAG_ARTIFACT_COOLDOWNS = "ArtifactCooldowns";
     private static final String TAG_EQUIPPED_RING = "EquippedRing";
+    private static final String TAG_NAZGUL_RING = "NazgulRing";
     private static final String TAG_FAIR_FORM = "FairForm";
     private static final String TAG_SPIRIT_FORM = "SpiritForm";
     private static final String TAG_WITCH_KING = "WitchKing";
@@ -49,6 +50,7 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
     private long fallImmuneUntil;
     private final Map<ResourceLocation, Long> artifactCooldowns = new HashMap<>();
     private String equippedRing;
+    private String nazgulRing;
     private boolean fairForm;
     private boolean spiritForm;
     private boolean witchKing;
@@ -199,6 +201,14 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
         this.equippedRing = equippedRing == null || equippedRing.isBlank() ? null : equippedRing;
     }
 
+    public String getNazgulRing() {
+        return nazgulRing;
+    }
+
+    public void setNazgulRing(String nazgulRing) {
+        this.nazgulRing = nazgulRing == null || nazgulRing.isBlank() ? null : nazgulRing;
+    }
+
     public boolean isFairForm() {
         return fairForm;
     }
@@ -261,6 +271,7 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
         this.artifactCooldowns.clear();
         this.artifactCooldowns.putAll(other.artifactCooldowns);
         this.equippedRing = other.equippedRing;
+        this.nazgulRing = other.nazgulRing;
         this.fairForm = other.fairForm;
         this.spiritForm = other.spiritForm;
         this.witchKing = other.witchKing;
@@ -302,6 +313,9 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
         if (equippedRing != null) {
             tag.putString(TAG_EQUIPPED_RING, equippedRing);
         }
+        if (nazgulRing != null) {
+            tag.putString(TAG_NAZGUL_RING, nazgulRing);
+        }
         tag.putBoolean(TAG_FAIR_FORM, fairForm);
         tag.putBoolean(TAG_SPIRIT_FORM, spiritForm);
         tag.putBoolean(TAG_WITCH_KING, witchKing);
@@ -336,6 +350,7 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
             }
         }
         setEquippedRing(tag.contains(TAG_EQUIPPED_RING) ? tag.getString(TAG_EQUIPPED_RING) : null);
+        this.nazgulRing = tag.contains(TAG_NAZGUL_RING) ? tag.getString(TAG_NAZGUL_RING) : null;
         this.fairForm = tag.getBoolean(TAG_FAIR_FORM);
         this.spiritForm = tag.getBoolean(TAG_SPIRIT_FORM);
         this.witchKing = tag.getBoolean(TAG_WITCH_KING);

@@ -221,7 +221,7 @@
   "ring.ardalegacy.mode.maia_power": "Ainur's Power",
   "ring.ardalegacy.ability.terror": "Terror",
   "ring.ardalegacy.ability.hide": "Concealment",
-  "message.ardalegacy.ring.bound": "The Ring will not let go. Only death or an administrator can free you.",
+  "message.ardalegacy.ring.bound": "This Ring of Power is bound to you. Only an administrator can unbind it.",
   "message.ardalegacy.ring.bound_item": "The Ring refuses to leave your hand.",
   "message.ardalegacy.ring.not_active": "The One Ring is not active.",
   "message.ardalegacy.ring.corruption": "The Ring's corruption grows: %s/10.",
@@ -458,5 +458,11 @@
   "command.ardalegacy.form.fair_off": "Fair Form disabled",
   "command.ardalegacy.form.spirit_on": "Spirit form enabled",
   "command.ardalegacy.form.spirit_off": "Spirit form disabled",
-  "command.ardalegacy.form.status": "Appearance: %s"
+  "command.ardalegacy.form.status": "Appearance: %s",
+  "message.ardalegacy.ring.other_bound": "You already bear a Ring of the Nine. Only an administrator can release you.",
+  "message.ardalegacy.ring.identity": "You are now %s.",
+  "command.ardalegacy.ring.unbind": "Unbound %s ring-bearer(s).",
+  "command.ardalegacy.ring.unbound": "Your Ring of the Nine has been unbound.",
+  "command.ardalegacy.ring.not_bound": "%s has no bound Ring of the Nine.",
+  "ring.ardalegacy.soulbound": "Soulbound while worn; only an administrator can release it."
 }

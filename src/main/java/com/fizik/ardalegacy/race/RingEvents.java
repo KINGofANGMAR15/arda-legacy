@@ -9,6 +9,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -26,14 +27,27 @@ public final class RingEvents {
     }
 
     @SubscribeEvent
-    public static void onToss(ItemTossEvent event) {
-        if (ArdaConfig.ringDropAllowed()) {
+    public static void onDrops(LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
+        RaceData data = RaceCapability.get(player);
+        if (data == null || data.getNazgulRing() == null) {
+            return;
+        }
+        event.getDrops().removeIf(drop -> RingEquipment.isBoundRing(data, drop.getItem()));
+    }
+
+    @SubscribeEvent
+    public static void onToss(ItemTossEvent event) {
         ItemEntity entity = event.getEntity();
         ItemStack stack = entity.getItem();
-        if (!stack.is(ArdaItems.ONE_RING.get())) {
-            return;
+        RaceData data = RaceCapability.get(event.getPlayer());
+        boolean boundRing = RingEquipment.isBoundRing(data, stack);
+        if (!boundRing) {
+            if (ArdaConfig.ringDropAllowed() || !stack.is(ArdaItems.ONE_RING.get())) {
+                return;
+            }
         }
         event.setCanceled(true);
         if (!event.getPlayer().getInventory().add(stack.copy())) {

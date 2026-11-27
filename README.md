@@ -1,4 +1,4 @@
-# Arda Legacy 2.2
+# Arda Legacy 2.3
 
 **Author:** Fyodor Makovka (KINGofANGMAR15) · **License:** MIT
 
@@ -107,6 +107,8 @@ stone skin, beast call, arcane burst, greed and the Silmaril's Light of the Tree
 
 ### The Three, the Seven and the Nine
 
+> **The Nine are soulbound.** A Nazgûl who puts on one of the Nine permanently becomes that Nazgûl; the ring cannot be removed or dropped, survives death, and only `/arda ring unbind <player>` can release it. Wearing the Witch-king's ring grants the Witch-king status and use of the Morgul blade.
+
 All nineteen lesser Rings of Power are separate `ardalegacy` items. Right-click a ring to
 wear it, right-click it again (or right-click another ring) to change. Only one lesser ring
 can be worn at a time, and the choice survives logout.
@@ -171,7 +173,7 @@ and must not be used as the server world.
 ## Client install
 
 1. Create a Forge 1.20.1 profile.
-2. Put `ardalegacy-2.2.0.jar` and the Legendarium jar into `mods/`.
+2. Put `ardalegacy-2.3.0.jar` and the Legendarium jar into `mods/`.
 3. Optionally add Curios.
 4. Launch and create/join a world.
 
@@ -270,7 +272,7 @@ The full item/ability table is in `docs/PLAN_2.0.md`.
 ./gradlew test --no-daemon
 ```
 
-The jar is written to `build/libs/ardalegacy-2.2.0.jar`. Tests cover race definitions,
+The jar is written to `build/libs/ardalegacy-2.3.0.jar`. Tests cover race definitions,
 NBT persistence, role/kingdom limits, city and quest data, packet codecs, artifact JSON
 completeness, One Ring modes, all 19 lesser rings and RU/EN language-key parity.
 

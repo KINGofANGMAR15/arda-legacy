@@ -127,6 +127,7 @@ public final class RaceManager {
             return;
         }
         SpecialRoleManager.restore(player);
+        RingEquipment.restoreBoundRing(player);
         if (data.getRace() != null) {            applyAttributes(player);
             tick(player);
             player.refreshDimensions();

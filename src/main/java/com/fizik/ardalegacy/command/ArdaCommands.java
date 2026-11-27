@@ -12,6 +12,7 @@ import com.fizik.ardalegacy.race.RaceData;
 import com.fizik.ardalegacy.race.RaceManager;
 import com.fizik.ardalegacy.race.RingManager;
 import com.fizik.ardalegacy.ring.ArdaRing;
+import com.fizik.ardalegacy.ring.RingEquipment;
 import com.fizik.ardalegacy.role.SpecialRole;
 import com.fizik.ardalegacy.role.SpecialRoleData;
 import com.fizik.ardalegacy.role.SpecialRoleManager;
@@ -132,6 +133,10 @@ public final class ArdaCommands {
                                 .requires(source -> source.hasPermission(3))
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .executes(ArdaCommands::cleanseRing)))
+                        .then(Commands.literal("unbind")
+                                .requires(source -> source.hasPermission(3))
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(ArdaCommands::unbindRing)))
                         .then(Commands.literal("call").executes(ArdaCommands::callNazgul))
                         .then(Commands.literal("terror").executes(ArdaCommands::ringTerror))
                         .then(Commands.literal("hide").executes(ArdaCommands::ringHide)))
@@ -444,6 +449,34 @@ public final class ArdaCommands {
                     "command.ardalegacy.ring.restored", target.getDisplayName()), false);
         }
         return targets.size();
+    }
+
+    private static int unbindRing(CommandContext<CommandSourceStack> context) {
+        Collection<ServerPlayer> targets;
+        try {
+            targets = EntityArgument.getPlayers(context, "targets");
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.player_only"));
+            return 0;
+        }
+        int count = 0;
+        for (ServerPlayer target : targets) {
+            if (RingEquipment.unbind(target)) {
+                count++;
+                target.displayClientMessage(Component.translatable(
+                        "command.ardalegacy.ring.unbound"), false);
+            } else {
+                context.getSource().sendFailure(Component.translatable(
+                        "command.ardalegacy.ring.not_bound", target.getDisplayName()));
+            }
+        }
+        if (count == 0) {
+            return 0;
+        }
+        int total = count;
+        context.getSource().sendSuccess(
+                () -> Component.translatable("command.ardalegacy.ring.unbind", total), true);
+        return total;
     }
 
     private static int cleanseRing(CommandContext<CommandSourceStack> context) {

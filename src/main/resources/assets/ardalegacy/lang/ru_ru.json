@@ -221,7 +221,7 @@
   "ring.ardalegacy.mode.maia_power": "Сила Айнур",
   "ring.ardalegacy.ability.terror": "Ужас",
   "ring.ardalegacy.ability.hide": "Сокрытие",
-  "message.ardalegacy.ring.bound": "Кольцо не отпускает. Освободить могут только смерть или администратор.",
+  "message.ardalegacy.ring.bound": "Это Кольцо Власти связано с вами. Снять его может только администратор.",
   "message.ardalegacy.ring.bound_item": "Кольцо отказывается покидать вашу руку.",
   "message.ardalegacy.ring.not_active": "Кольцо Всевластья не активно.",
   "message.ardalegacy.ring.corruption": "Порча Кольца растёт: %s/10.",
@@ -458,5 +458,11 @@
   "command.ardalegacy.form.fair_off": "Прекрасный облик выключен",
   "command.ardalegacy.form.spirit_on": "Призрачная форма включена",
   "command.ardalegacy.form.spirit_off": "Призрачная форма выключена",
-  "command.ardalegacy.form.status": "Облик: %s"
+  "command.ardalegacy.form.status": "Облик: %s",
+  "message.ardalegacy.ring.other_bound": "Вы уже носите одно из Девяти Колец. Освободить вас может только администратор.",
+  "message.ardalegacy.ring.identity": "Теперь вы — %s.",
+  "command.ardalegacy.ring.unbind": "Освобождено носителей Колец: %s.",
+  "command.ardalegacy.ring.unbound": "Ваше Кольцо из Девяти освобождено.",
+  "command.ardalegacy.ring.not_bound": "У %s нет связанного Кольца из Девяти.",
+  "ring.ardalegacy.soulbound": "Связано с носителем; освободить может только администратор."
 }

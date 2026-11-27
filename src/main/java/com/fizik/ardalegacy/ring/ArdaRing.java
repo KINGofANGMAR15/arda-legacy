@@ -64,6 +64,10 @@ public enum ArdaRing {
         return "ring.ardalegacy.effect." + id;
     }
 
+    public boolean isWitchKingRing() {
+        return id.equals("man_ring_witch_king");
+    }
+
     public static ArdaRing byId(String id) {
         if (id == null) {
             return null;
