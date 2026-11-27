@@ -9,6 +9,7 @@ import com.fizik.ardalegacy.network.S2COpenRaceScreen;
 import com.fizik.ardalegacy.network.S2CPlayerRaceSync;
 import com.fizik.ardalegacy.network.S2CRaceSync;
 import com.fizik.ardalegacy.quest.QuestManager;
+import com.fizik.ardalegacy.ring.RingEquipment;
 import com.fizik.ardalegacy.role.SpecialRoleManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -93,6 +94,7 @@ public final class RaceManager {
             RingManager.deactivate(player);
         }
         SpecialRoleManager.clear(player);
+        RingEquipment.clear(player);
         TimedAttributes.clear(player);
         removeAttributes(player);
         data.setRace(null);
@@ -230,6 +232,7 @@ public final class RaceManager {
         SpecialRoleManager.tick(player);
         KingdomManager.tick(player);
         ArtifactManager.tick(player);
+        RingEquipment.tick(player);
         if (player.tickCount % 20 == 0) {
             RingManager.tick(player);
         }

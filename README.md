@@ -1,10 +1,10 @@
-# Arda Legacy 2.0
+# Arda Legacy 2.1
 
 **Author:** Fyodor Makovka (KINGofANGMAR15) · **License:** MIT
 
 LOTR-inspired RPG layer for **Minecraft Forge 1.20.1**: six playable races, admin-only
-Nazgûl / Dark Lord / Istari roles, 13 kingdoms, 54 Legendarium artifacts, and an expanded
-One Ring with corruption and Nazgûl links.
+Nazgûl / Dark Lord / Istari roles, 13 kingdoms, 54 Legendarium artifacts, the Three, Seven
+and Nine, and an expanded One Ring with corruption and Nazgûl links.
 
 The mod ships with a server kit and a full Middle-earth world installer. Twelve generated
 kingdom capitals, persistent quest NPCs, per-kingdom quests, capturable territory and simple
@@ -93,6 +93,8 @@ All **54** Legendarium items have a data-driven entry in
 `data/ardalegacy/artifacts.json`:
 
 - right-click activates the artifact ability (Shift+right-click does not);
+- the lightning staffs (Saruman, Alatar) strike up to **32 blocks** in the direction you
+  are looking, instead of only at adjacent targets;
 - passive bonuses apply while held in the main hand or offhand;
 - server-side cooldowns per player and per item;
 - a favored race gets a shorter cooldown and a stronger effect;
@@ -103,9 +105,25 @@ Twenty ability archetypes are implemented: holy/fire/frost novas, lightning, gro
 whirlwind, dash, shield, heal, fear, rally, arrow rain, stealth, lifesteal, poison,
 stone skin, beast call, arcane burst, greed and the Silmaril's Light of the Trees.
 
+### The Three, the Seven and the Nine
+
+All nineteen lesser Rings of Power are separate `ardalegacy` items. Right-click a ring to
+wear it, right-click it again (or right-click another ring) to change. Only one lesser ring
+can be worn at a time, and the choice survives logout.
+
+| Set | Items | Effect while worn |
+|---|---|---|
+| Three (Elves) | Nenya, Narya, Vilya | Nenya: Water Breathing, Dolphin's Grace, Resistance I. Narya: Fire Resistance, Speed I, Haste I. Vilya: Regeneration I, Slow Falling, Luck I. No debuffs. |
+| Seven (Dwarves) | Ruby, Sapphire, Emerald, Topaz, Amethyst, Diamond, Garnet | Haste I and Luck I. |
+| Nine (Men) | Witch-king, Khamûl, Dwar, Ji Indur, Akhorahil, Hoarmurath, Adûnaphel, Ren, Uvatha | Strength I, Resistance I, Speed I, Night Vision. **Only a Nazgûl can wear these.** |
+
+The Nine refuse non-Nazgûl wearers with an action-bar message. The Dark Lord is not a Nazgûl
+for this check. Rings are admin-given with `/arda ring ofpower`; they are not craftable.
+
 ### The One Ring
 
-`ardalegacy:one_ring`, not craftable, given by an admin.
+`ardalegacy:one_ring`, not craftable, given by an admin. It is separate from the nineteen
+lesser rings and can be worn at the same time as one of them.
 
 | Wearer | Mode | Highlights |
 |---|---|---|
@@ -134,13 +152,14 @@ and must not be used as the server world.
 ## Client install
 
 1. Create a Forge 1.20.1 profile.
-2. Put `ardalegacy-2.0.0.jar` and the Legendarium jar into `mods/`.
+2. Put `ardalegacy-2.1.0.jar` and the Legendarium jar into `mods/`.
 3. Optionally add Curios.
 4. Launch and create/join a world.
 
 Controls:
 
 - **R** — racial or special-role active ability (rebindable).
+- **Right-click one of the Three, Seven or Nine** — wear or remove that lesser ring.
 - **Right-click with the One Ring** — toggle ring mode.
 - **Shift + right-click with the One Ring** — role ability; on a mob as Dark Lord — dominate.
 - `/race` — race selection.
@@ -198,6 +217,7 @@ Java 17 JDK (or put its `bin` directory first in `PATH`) before starting the ser
 /kingdom admin info <kingdom>
 
 /arda ring give <targets>
+/arda ring ofpower <targets> <nenya|narya|vilya|dwarf_ring_ruby|...|man_ring_uvatha>
 /arda ring restore <targets>
 /arda ring cleanse <targets>
 /arda ring call          # Dark Lord only
@@ -231,9 +251,9 @@ The full item/ability table is in `docs/PLAN_2.0.md`.
 ./gradlew test --no-daemon
 ```
 
-The jar is written to `build/libs/ardalegacy-2.0.0.jar`. Tests cover race definitions,
+The jar is written to `build/libs/ardalegacy-2.1.0.jar`. Tests cover race definitions,
 NBT persistence, role/kingdom limits, city and quest data, packet codecs, artifact JSON
-completeness, ring modes and RU/EN language-key parity.
+completeness, One Ring modes, all 19 lesser rings and RU/EN language-key parity.
 
 ## Known limitations
 
@@ -248,7 +268,8 @@ completeness, ring modes and RU/EN language-key parity.
 - The map references two Terralith biomes. Without Terralith 1.20.1 those sections load
   with the default biome and log a recoverable warning; terrain itself is unaffected.
 - Artifact uniqueness (one Silmaril, one Arkenstone) is an admin rule, not code-enforced.
-- The Ring cannot be dropped with Q, but container storage is not blocked.
+- The One Ring cannot be dropped with Q, but container storage is not blocked.
+- The 19 lesser rings are admin-given only; no survival recipes or loot tables yet.
 - Client screens and HUD were compiled and unit-tested, but not visually automated.
 
 ## Contributing

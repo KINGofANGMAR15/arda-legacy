@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 TEX = ROOT / "src/main/resources/assets/ardalegacy/textures"
+MODELS = ROOT / "src/main/resources/assets/ardalegacy/models/item"
 
 
 def blank() -> Image.Image:
@@ -19,6 +20,64 @@ def save(image: Image.Image, relative: str) -> None:
     target = TEX / relative
     target.parent.mkdir(parents=True, exist_ok=True)
     image.save(target)
+
+
+def save_model(item_id: str) -> None:
+    target = MODELS / f"{item_id}.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        '{"parent":"item/generated","textures":{"layer0":"ardalegacy:item/'
+        + item_id + '"}}\n',
+        encoding="utf-8")
+
+
+RING_METALS = {
+    "elven": ((208, 220, 232, 255), (118, 136, 154, 255)),
+    "dwarf": ((224, 176, 66, 255), (138, 92, 22, 255)),
+    "man": ((128, 128, 136, 255), (58, 58, 66, 255)),
+}
+
+RINGS = [
+    ("nenya", "elven", (159, 232, 255, 255)),
+    ("narya", "elven", (255, 107, 74, 255)),
+    ("vilya", "elven", (155, 140, 255, 255)),
+    ("dwarf_ring_ruby", "dwarf", (210, 43, 43, 255)),
+    ("dwarf_ring_sapphire", "dwarf", (43, 89, 210, 255)),
+    ("dwarf_ring_emerald", "dwarf", (43, 179, 107, 255)),
+    ("dwarf_ring_topaz", "dwarf", (224, 179, 58, 255)),
+    ("dwarf_ring_amethyst", "dwarf", (139, 79, 210, 255)),
+    ("dwarf_ring_diamond", "dwarf", (191, 247, 255, 255)),
+    ("dwarf_ring_garnet", "dwarf", (138, 30, 45, 255)),
+    ("man_ring_witch_king", "man", (184, 184, 200, 255)),
+    ("man_ring_khamul", "man", (201, 162, 39, 255)),
+    ("man_ring_dwar", "man", (138, 90, 43, 255)),
+    ("man_ring_ji_indur", "man", (107, 142, 35, 255)),
+    ("man_ring_akhorahil", "man", (60, 110, 143, 255)),
+    ("man_ring_hoarmurath", "man", (106, 44, 112, 255)),
+    ("man_ring_adunaphel", "man", (176, 176, 176, 255)),
+    ("man_ring_ren", "man", (74, 74, 74, 255)),
+    ("man_ring_uvatha", "man", (139, 58, 58, 255)),
+]
+
+
+def ring_of_power(item_id: str, tier: str, gem) -> None:
+    image = blank()
+    draw = ImageDraw.Draw(image)
+    metal, dark = RING_METALS[tier]
+    draw.ellipse((1, 3, 14, 14), outline=metal, width=2)
+    draw.ellipse((4, 5, 11, 12), outline=dark, width=1)
+    draw.arc((2, 4, 13, 13), 205, 335, fill=(255, 255, 255, 180), width=1)
+    if tier == "dwarf":
+        draw.polygon([(8, 1), (11, 4), (8, 6), (5, 4)], fill=gem)
+        draw.line((8, 2, 8, 5), fill=(255, 255, 255, 190), width=1)
+    elif tier == "elven":
+        draw.ellipse((6, 1, 10, 5), fill=gem)
+        draw.point((7, 2), fill=(255, 255, 255, 255))
+    else:
+        draw.polygon([(8, 0), (10, 3), (8, 5), (6, 3)], fill=gem)
+        draw.point((8, 2), fill=(255, 90, 90, 220))
+    save(image, f"item/{item_id}.png")
+    save_model(item_id)
 
 
 def ring() -> None:
@@ -117,6 +176,8 @@ RACES = {
 def main() -> None:
     ring()
     codex()
+    for item_id, tier, gem in RINGS:
+        ring_of_power(item_id, tier, gem)
     for race, (bg, fg, symbol) in RACES.items():
         image = blank()
         draw = ImageDraw.Draw(image)

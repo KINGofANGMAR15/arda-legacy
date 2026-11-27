@@ -1,11 +1,11 @@
 # Arda Legacy — полный план RPG-сервера по Средиземью
 
-**Версия:** 2.0.0
+**Версия:** 2.1.0
 **Платформа:** Minecraft **Forge 1.20.1**, Java 17
 **Mod ID:** `ardalegacy`
 **Целевые моды:** Legendarium / Legendary Item `1.20.X-Legendary-Item-v23.12.29` (нужен для предметов-артефактов), Curios (опционален)
 **Карта:** Middle Earth от Cullingtron (WorldPainter), 1.19.2 → автоапгрейд до 1.20.1, архив 237,7 МБ — установлена в `server/world`
-**Статус:** реализовано; P1–P7 готовы, осталась ручная проверка клиента и баланса
+**Статус:** реализовано; P1–P7 готовы, в 2.1 добавлены 19 малых Колец и дальняя молния; осталась ручная проверка клиента и баланса
 
 ---
 
@@ -223,6 +223,22 @@
 - При смерти Кольцо выпадает по обычным правилам мира; порча и таймеры сбрасываются.
 - Крафт отсутствует: Кольцо — серверный артефакт, выдаётся администрацией.
 
+### 5.5 Девятнадцать малых Колец Власти
+
+Добавлены отдельные предметы `ardalegacy:<id>`, по одному на каждое малое Кольцо:
+3 эльфийских, 7 гномьих и 9 человеческих. Носить можно только одно малое Кольцо
+одновременно; выбор хранится в `RaceData` (`EquippedRing`) и переживает выход из игры.
+ПКМ надевает/снимает Кольцо.
+
+| Набор | Предметы | Эффект |
+|---|---|---|
+| Три | `nenya`, `narya`, `vilya` | Нэнья: Water Breathing, Dolphin's Grace, Resistance I; Нарья: Fire Resistance, Speed I, Haste I; Вилья: Regeneration I, Slow Falling, Luck I. Только баффы. |
+| Семь | `dwarf_ring_ruby/sapphire/emerald/topaz/amethyst/diamond/garnet` | Haste I + Luck I. |
+| Девять | `man_ring_witch_king/khamul/dwar/ji_indur/akhorahil/hoarmurath/adunaphel/ren/uvatha` | Strength I, Resistance I, Speed I, Night Vision; использовать может только Назгул (не Тёмный Властелин). |
+
+Выдача: `/arda ring ofpower <targets> <ring>` (permission 3). Крафта нет.
+Текстуры и модели генерируются `tools/generate_textures.py`.
+
 ---
 
 ## 6. Артефакты Legendarium
@@ -247,7 +263,7 @@
 | `holy_nova` | урон нежити/оркам, лечение союзников, огонь по нежити |
 | `fire_nova` | урон по площади + поджог |
 | `frost_nova` | урон + Slowness/Mining Fatigue, заморозка воды |
-| `lightning` | молния в цель/точку, урон, огонь |
+| `lightning` | молния в цель/точку до 32 блоков по направлению взгляда, урон, огонь |
 | `ground_slam` | урон по площади + отброс + оглушение (Slowness) |
 | `whirlwind` | серия ударов по всем вокруг, отброс |
 | `dash` | рывок вперёд, урон проходящим, краткая неуязвимость |
@@ -479,6 +495,7 @@
 /kingdom admin unking <kingdom>
 /kingdom admin info <kingdom>
 /arda ring give <targets>
+/arda ring ofpower <targets> <ring>
 /arda ring restore <targets>
 /arda ring cleanse <targets>
 /arda selftest <player>
@@ -517,7 +534,7 @@ server/
   server.properties
   config/                # конфиги мода
   mods/
-    ardalegacy-2.0.0.jar
+    ardalegacy-2.1.0.jar
     1.20.X-Legendary-Item-v23.12.29.jar
     (опционально) curios-forge-5.14.1+1.20.1.jar
   world/                 # карта Средиземья (не в git)
@@ -530,7 +547,7 @@ server/
 2. Положить архив в `/tmp/opencode/lotr-map/Full-Middle-Earth.zip` (путь по умолчанию)
    или задать `MAP_ZIP`.
 3. Запустить `./tools/setup_server.sh` — он скачает и установит Forge 1.20.1-47.3.19,
-   запишет JVM-аргументы, соберёт мод, скопирует `ardalegacy-2.0.0.jar`, Legendarium из
+   запишет JVM-аргументы, соберёт мод, скопирует `ardalegacy-2.1.0.jar`, Legendarium из
    `~/Загрузки` (если найден) и вызовет `tools/install_map.sh`, если `server/world` ещё нет.
 4. Запустить `cd server && ./start.sh`.
 

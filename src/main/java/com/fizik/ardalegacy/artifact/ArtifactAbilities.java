@@ -107,19 +107,33 @@ public final class ArtifactAbilities {
     }
 
     private static void lightning(ServerPlayer player, ServerLevel level, double range, float power) {
-        List<LivingEntity> enemies = Targeting.nearbyEnemies(player, range)
-                .stream().limit(1).toList();
-        Vec3 target = enemies.isEmpty()
-                ? player.position().add(player.getLookAngle().scale(8.0D))
-                : enemies.get(0).position();
+        Vec3 look = player.getLookAngle();
+        LivingEntity primary = Targeting.nearbyEnemies(player, range).stream()
+                .filter(enemy -> enemy.position()
+                        .add(0.0D, enemy.getBbHeight() * 0.5D, 0.0D)
+                        .subtract(player.getEyePosition())
+                        .normalize()
+                        .dot(look) >= 0.35D)
+                .filter(player::hasLineOfSight)
+                .findFirst()
+                .orElse(null);
+        Vec3 target = primary != null
+                ? primary.position()
+                : player.pick(range, 1.0F, false).getLocation();
+
         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
         if (bolt != null) {
             bolt.moveTo(target.x, target.y, target.z);
             bolt.setCause(player);
             level.addFreshEntity(bolt);
         }
-        for (LivingEntity enemy : Targeting.nearbyEnemies(player, 3.0D)) {
-            enemy.hurt(player.damageSources().magic(), 3.0F * power);
+        if (primary != null) {
+            primary.hurt(player.damageSources().magic(), 8.0F * power);
+        }
+        for (LivingEntity enemy : Targeting.nearbyEnemies(player, range)) {
+            if (enemy != primary && enemy.distanceToSqr(target.x, target.y, target.z) <= 16.0D) {
+                enemy.hurt(player.damageSources().magic(), 4.0F * power);
+            }
         }
         level.playSound(null, player.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER,
                 SoundSource.PLAYERS, 1.0F, 1.0F);

@@ -12,7 +12,7 @@ public enum ArtifactAbility {
     HOLY_NOVA("holy_nova", 8.0D),
     FIRE_NOVA("fire_nova", 6.0D),
     FROST_NOVA("frost_nova", 7.0D),
-    LIGHTNING("lightning", 16.0D),
+    LIGHTNING("lightning", 32.0D),
     GROUND_SLAM("ground_slam", 6.0D),
     WHIRLWIND("whirlwind", 5.0D),
     DASH("dash", 6.0D),

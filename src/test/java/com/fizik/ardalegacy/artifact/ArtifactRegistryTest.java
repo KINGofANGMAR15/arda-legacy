@@ -44,6 +44,11 @@ class ArtifactRegistryTest {
     }
 
     @Test
+    void lightningHasLongStaffRange() {
+        assertTrue(ArtifactAbility.LIGHTNING.radius() >= 32.0D);
+    }
+
+    @Test
     void allAbilityArchetypesAreNamed() {
         for (ArtifactAbility ability : ArtifactAbility.values()) {
             assertNotNull(ability.id());

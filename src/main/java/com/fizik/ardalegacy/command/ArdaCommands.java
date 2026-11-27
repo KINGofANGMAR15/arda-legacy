@@ -10,6 +10,7 @@ import com.fizik.ardalegacy.race.RaceCapability;
 import com.fizik.ardalegacy.race.RaceData;
 import com.fizik.ardalegacy.race.RaceManager;
 import com.fizik.ardalegacy.race.RingManager;
+import com.fizik.ardalegacy.ring.ArdaRing;
 import com.fizik.ardalegacy.role.SpecialRole;
 import com.fizik.ardalegacy.role.SpecialRoleData;
 import com.fizik.ardalegacy.role.SpecialRoleManager;
@@ -48,6 +49,13 @@ public final class ArdaCommands {
             (context, builder) -> {
                 for (SpecialRole role : SpecialRole.values()) {
                     builder.suggest(role.id());
+                }
+                return builder.buildFuture();
+            };
+    private static final SuggestionProvider<CommandSourceStack> RING_SUGGESTIONS =
+            (context, builder) -> {
+                for (ArdaRing ring : ArdaRing.values()) {
+                    builder.suggest(ring.id());
                 }
                 return builder.buildFuture();
             };
@@ -101,6 +109,12 @@ public final class ArdaCommands {
                                 .requires(source -> source.hasPermission(2))
                                 .executes(ArdaCommands::listRoles)))
                 .then(Commands.literal("ring")
+                        .then(Commands.literal("ofpower")
+                                .requires(source -> source.hasPermission(3))
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .then(Commands.argument("ring", StringArgumentType.word())
+                                                .suggests(RING_SUGGESTIONS)
+                                                .executes(ArdaCommands::giveOfPower))))
                         .then(Commands.literal("give")
                                 .requires(source -> source.hasPermission(3))
                                 .then(Commands.argument("targets", EntityArgument.players())
@@ -297,6 +311,31 @@ public final class ArdaCommands {
                     Component.translatable(role.translationKey()), used, role.limit()), false);
         }
         return 1;
+    }
+
+    private static int giveOfPower(CommandContext<CommandSourceStack> context) {
+        Collection<ServerPlayer> targets;
+        try {
+            targets = EntityArgument.getPlayers(context, "targets");
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.player_only"));
+            return 0;
+        }
+        ArdaRing ring = ArdaRing.byId(StringArgumentType.getString(context, "ring"));
+        if (ring == null) {
+            context.getSource().sendFailure(Component.translatable("command.ardalegacy.ring.invalid"));
+            return 0;
+        }
+        for (ServerPlayer target : targets) {
+            ItemStack stack = new ItemStack(ArdaItems.RINGS.get(ring).get());
+            if (!target.getInventory().add(stack)) {
+                target.drop(stack, false);
+            }
+        }
+        context.getSource().sendSuccess(() -> Component.translatable(
+                "command.ardalegacy.ring.ofpower", targets.size(),
+                Component.translatable(ring.translationKey())), true);
+        return targets.size();
     }
 
     private static int giveRing(CommandContext<CommandSourceStack> context) {

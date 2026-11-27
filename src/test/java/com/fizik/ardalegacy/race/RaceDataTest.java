@@ -25,6 +25,7 @@ class RaceDataTest {
         data.setLifestealUntil(111);
         data.setFallImmuneUntil(222);
         data.setArtifactCooldown(new ResourceLocation("legendarium", "weapon_aeglos"), 1000);
+        data.setEquippedRing("nenya");
 
         CompoundTag tag = data.serializeNBT();
         RaceData copy = new RaceData();
@@ -46,6 +47,7 @@ class RaceDataTest {
         assertEquals(111, copy.getLifestealUntil());
         assertEquals(222, copy.getFallImmuneUntil());
         assertEquals(1000, copy.getArtifactCooldowns().get(new ResourceLocation("legendarium", "weapon_aeglos")));
+        assertEquals("nenya", copy.getEquippedRing());
     }
 
     @Test void unknownRaceIsNull() {
@@ -64,6 +66,7 @@ class RaceDataTest {
         old.setSpecialRole(SpecialRole.DARK_LORD);
         old.setRingActive(true);
         old.setRaceAbilityReadyAt(99);
+        old.setEquippedRing("narya");
         RaceData fresh = new RaceData();
         fresh.copyFrom(old);
         assertEquals(Race.MAIA, fresh.getRace());
@@ -71,5 +74,6 @@ class RaceDataTest {
         assertTrue(fresh.isChosen());
         assertFalse(fresh.isRingActive());
         assertEquals(99, fresh.getRaceAbilityReadyAt());
+        assertEquals("narya", fresh.getEquippedRing());
     }
 }

@@ -26,6 +26,7 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
     private static final String TAG_LIFESTEAL_UNTIL = "LifestealUntil";
     private static final String TAG_FALL_IMMUNE_UNTIL = "FallImmuneUntil";
     private static final String TAG_ARTIFACT_COOLDOWNS = "ArtifactCooldowns";
+    private static final String TAG_EQUIPPED_RING = "EquippedRing";
 
     private Race race;
     private SpecialRole specialRole;
@@ -43,6 +44,7 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
     private long lifestealUntil;
     private long fallImmuneUntil;
     private final Map<ResourceLocation, Long> artifactCooldowns = new HashMap<>();
+    private String equippedRing;
 
     public Race getRace() {
         return race;
@@ -180,6 +182,14 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
         return race != null;
     }
 
+    public String getEquippedRing() {
+        return equippedRing;
+    }
+
+    public void setEquippedRing(String equippedRing) {
+        this.equippedRing = equippedRing == null || equippedRing.isBlank() ? null : equippedRing;
+    }
+
     public boolean isMaia() {
         return race == Race.MAIA;
     }
@@ -201,6 +211,7 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
         this.fallImmuneUntil = other.fallImmuneUntil;
         this.artifactCooldowns.clear();
         this.artifactCooldowns.putAll(other.artifactCooldowns);
+        this.equippedRing = other.equippedRing;
         this.ringActive = false;
     }
 
@@ -234,6 +245,9 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
             cooldowns.putLong(entry.getKey().toString(), entry.getValue());
         }
         tag.put(TAG_ARTIFACT_COOLDOWNS, cooldowns);
+        if (equippedRing != null) {
+            tag.putString(TAG_EQUIPPED_RING, equippedRing);
+        }
         return tag;
     }
 
@@ -263,5 +277,6 @@ public final class RaceData implements INBTSerializable<CompoundTag> {
                 this.artifactCooldowns.put(id, cooldowns.getLong(key));
             }
         }
+        setEquippedRing(tag.contains(TAG_EQUIPPED_RING) ? tag.getString(TAG_EQUIPPED_RING) : null);
     }
 }

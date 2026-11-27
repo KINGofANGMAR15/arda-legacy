@@ -3,6 +3,7 @@ package com.fizik.ardalegacy.race;
 import com.fizik.ardalegacy.ArdaLegacy;
 import com.fizik.ardalegacy.config.ArdaConfig;
 import com.fizik.ardalegacy.item.ArdaItems;
+import com.fizik.ardalegacy.ring.RingEquipment;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +21,7 @@ public final class RingEvents {
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             RingManager.handleDeath(player);
+            RingEquipment.handleDeath(player);
         }
     }
 
